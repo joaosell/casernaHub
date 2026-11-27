@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import {
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Max,
@@ -18,6 +19,27 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   CORS_ORIGIN: string = 'http://localhost:5173';
+
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  DB_PORT: number;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_USER: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_PASS: string;
+
+  @IsString()
+  @IsNotEmpty()
+  DB_NAME: string;
 }
 
 export function validateEnv(
