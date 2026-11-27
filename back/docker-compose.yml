@@ -1,0 +1,23 @@
+name: casernahub
+
+services:
+  db:
+    image: postgres:18
+    container_name: casernahub_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-casernahub}
+      POSTGRES_PASSWORD: ${DB_PASS:-casernahub}
+      POSTGRES_DB: ${DB_NAME:-casernahub}
+    ports:
+      - '${DB_PORT:-5434}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
