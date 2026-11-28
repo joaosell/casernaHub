@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { likePattern } from '../common/sql';
 import { User } from './entities/user.entity';
 
 export type CreateUserData = Pick<
@@ -37,7 +38,44 @@ export class UsersService {
     });
   }
 
-  async create({ passwordHash, ...data }: CreateUserData): Promise<User> {
+  findByUsername(username: string): Promise<User | null> {
+    return this.usersRepository.findOneBy({ username: username.toLowerCase() });
+  }
+
+  searchUser(
+    q: string | null | undefined,
+    offset: number,
+    limit: number,
+  ): Promise<[User[], number]> {
+    const qb = this.usersRepository
+      .createQueryBuilder('user')
+      .orderBy('user.created_at', 'DESC')
+      .addOrderBy('user.id', 'DESC')
+      .skip(offset)
+      .take(limit);
+    if (q) {
+      qb.where(
+        '(user.name ILIKE :q OR user.username ILIKE :q OR user.email ILIKE :q)',
+        { q: likePattern(q) },
+      );
+    }
+    return qb.getManyAndCount();
+  }
+
+  async updateUser(
+    user: User,
+    changes: Partial<Pick<User, 'name' | 'bio' | 'type' | 'suspendedAt'>>,
+  ): Promise<User> {
+    const defined = Object.fromEntries(
+      Object.entries(changes).filter(([, value]) => value !== undefined),
+    );
+    if (Object.keys(defined).length > 0) {
+      await this.usersRepository.update({ id: user.id }, defined);
+    }
+    return this.usersRepository.findOneByOrFail({ id: user.id });
+  }
+
+  async createUser({ passwordHash, ...data }: CreateUserData): Promise<User> {
     const user = this.usersRepository.create({
       ...data,
       password: passwordHash,

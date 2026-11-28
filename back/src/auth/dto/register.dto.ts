@@ -15,7 +15,7 @@ import {
   trimOrNull,
 } from '../../common/validation/transforms';
 
-const NAME_PATTERN = /^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/u;
+export const NAME_PATTERN = /^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/u;
 const USERNAME_PATTERN = /^[a-z0-9_]+$/;
 const PASSWORD_PATTERN = /^(?=.*\p{Lu})(?=.*\d)/u;
 

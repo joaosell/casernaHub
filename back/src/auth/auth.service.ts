@@ -39,7 +39,7 @@ export class AuthService {
       throw conflictingFieldsException(errors);
     }
 
-    return this.usersService.create({
+    return this.usersService.createUser({
       name: dto.name,
       username: dto.username,
       email: dto.email,
