@@ -49,6 +49,14 @@ export const appTheme: ThemeConfig = {
     Tabs: {
       titleFontSize: 15,
     },
+    Menu: {
+      itemSelectedBg: colors.olive,
+      itemSelectedColor: "#ffffff",
+      itemHoverBg: colors.oliveSoft,
+      itemHeight: 36,
+      itemMarginInline: 0,
+      activeBarBorderWidth: 0,
+    },
     Modal: {
       titleFontSize: 20,
     },
