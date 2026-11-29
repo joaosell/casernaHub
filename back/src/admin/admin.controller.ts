@@ -1,0 +1,62 @@
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Patch,
+  Query,
+} from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { StaffOnly } from '../auth/decorators/staff-only.decorator';
+import { toPage, type Page } from '../common/dto/page.dto';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
+import { User } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
+import {
+  AdminUserDto,
+  ListUsersQueryDto,
+  UpdateUserAdminDto,
+} from './dto/admin-user.dto';
+
+@ApiTags('admin')
+@StaffOnly()
+@Controller('admin')
+export class AdminController {
+  constructor(private readonly usersService: UsersService) {}
+
+  @Get('users')
+  async users(@Query() query: ListUsersQueryDto): Promise<Page<AdminUserDto>> {
+    const [users, total] = await this.usersService.searchUser(
+      query.q,
+      query.offset,
+      query.pageSize,
+    );
+    return toPage(
+      users.map((user) => AdminUserDto.fromEntity(user)),
+      total,
+      query,
+    );
+  }
+
+  @Patch('users/:id')
+  async updateUser(
+    @Param('id', ParseIdPipe) id: number,
+    @Body() dto: UpdateUserAdminDto,
+    @CurrentUser() actor: User,
+  ): Promise<AdminUserDto> {
+    if (id === actor.id) {
+      throw new ForbiddenException('Você não pode alterar a própria conta');
+    }
+    const target = await this.usersService.findByIdOrFail(id);
+
+    const updated = await this.usersService.updateUser(target, {
+      ...(dto.type !== undefined && { type: dto.type }),
+      ...(dto.suspended !== undefined && {
+        suspendedAt: dto.suspended ? new Date() : null,
+      }),
+    });
+    return AdminUserDto.fromEntity(updated);
+  }
+}

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { findOrFail } from '../common/find-or-fail';
 import { likePattern } from '../common/sql';
 import { User } from './entities/user.entity';
 
@@ -36,6 +37,10 @@ export class UsersService {
       select: { id: true, email: true, username: true },
       where: [{ email }, { username }],
     });
+  }
+
+  findByIdOrFail(id: number): Promise<User> {
+    return findOrFail(this.usersRepository, { id }, 'Usuário não encontrado');
   }
 
   findByUsername(username: string): Promise<User | null> {
