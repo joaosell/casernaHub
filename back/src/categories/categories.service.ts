@@ -81,7 +81,6 @@ export class CategoriesService {
     await this.categoriesRepository.remove(category);
   }
 
-  /** Contagem de topics associados a categoria */
   private countTopics(categoryId: number): Promise<number> {
     return this.topicCategoriesRepository.countBy({ categoryId });
   }
@@ -94,7 +93,6 @@ export class CategoriesService {
     );
   }
 
-  /** Verifica se o nome da categoria ja existe. */
   private async assertNameAvailable(
     name: string,
     ignoreId?: number,

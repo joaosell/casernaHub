@@ -8,10 +8,9 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '../users/entities/user.entity';
-import { STAFF_TYPES, UserType } from '../users/enums/user-type.enum';
+import { STAFF_TYPES } from '../users/enums/user-type.enum';
 import { UsersService } from '../users/users.service';
 import {
-  ADMIN_ONLY_KEY,
   AUTH_COOKIE,
   IS_PUBLIC_KEY,
   STAFF_ONLY_KEY,
@@ -19,7 +18,6 @@ import {
   type JwtPayload,
 } from './auth.constants';
 
-/** Guards para moderacao de user */
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -36,10 +34,6 @@ export class AuthGuard implements CanActivate {
     );
     const staffOnly = this.reflector.getAllAndOverride<boolean | undefined>(
       STAFF_ONLY_KEY,
-      targets,
-    );
-    const adminOnly = this.reflector.getAllAndOverride<boolean | undefined>(
-      ADMIN_ONLY_KEY,
       targets,
     );
 
@@ -63,9 +57,6 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException(
         'Apenas moderadores e administradores podem fazer isso',
       );
-    }
-    if (adminOnly && user.type !== UserType.ADMIN) {
-      throw new ForbiddenException('Apenas administradores podem fazer isso');
     }
 
     request.user = user;

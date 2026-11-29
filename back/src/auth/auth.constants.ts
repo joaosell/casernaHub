@@ -7,7 +7,6 @@ export const BCRYPT_ROUNDS = 10;
 
 export const IS_PUBLIC_KEY = 'auth:isPublic';
 export const STAFF_ONLY_KEY = 'auth:staffOnly';
-export const ADMIN_ONLY_KEY = 'auth:adminOnly';
 
 export interface JwtPayload {
   sub: number;
