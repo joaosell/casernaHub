@@ -25,7 +25,9 @@ export class CreateCategoryDto {
   description?: string | null;
 }
 
-export class UpdateCategoryDto extends PartialType(CreateCategoryDto) {}
+export class UpdateCategoryDto extends PartialType(CreateCategoryDto, {
+  skipNullProperties: false,
+}) {}
 
 export class CategoryDto {
   id: number;
