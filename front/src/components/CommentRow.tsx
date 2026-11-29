@@ -13,9 +13,11 @@ import { RichText } from "./RichText";
 export function CommentRow({
   comment,
   onRemoved,
+  showAuthor = false,
 }: {
   comment: CommentWithTopic;
   onRemoved: () => void;
+  showAuthor?: boolean;
 }) {
   const { user } = useAuth();
   const { message, modal } = App.useApp();
@@ -42,8 +44,16 @@ export function CommentRow({
   return (
     <Card size="small">
       <Flex align="center" wrap gap="4px 8px" style={{ fontSize: 13 }}>
+        {showAuthor && (
+          <Link
+            to={paths.profile(comment.author.username)}
+            style={{ color: colors.text, fontWeight: 600 }}
+          >
+            @{comment.author.username}
+          </Link>
+        )}
         <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-          Em
+          {showAuthor ? "em" : "Em"}
         </Typography.Text>
         <Link
           to={`${paths.topic(comment.topic.id)}#comentario-${comment.id}`}

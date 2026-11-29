@@ -6,11 +6,9 @@ import {
   StopOutlined,
 } from "@ant-design/icons";
 import {
-  Alert,
   App,
   Button,
   Card,
-  Empty,
   Flex,
   Result,
   Skeleton,
@@ -28,6 +26,7 @@ import { usersApi, type Profile } from "../api/users";
 import { useAuth } from "../auth/auth-context";
 import { CommentRow } from "../components/CommentRow";
 import { EditProfileModal } from "../components/EditProfileModal";
+import { ListFooter } from "../components/ListFooter";
 import { RoleBadge } from "../components/RoleBadge";
 import { TopicCard } from "../components/TopicCard";
 import { UserAvatar } from "../components/UserAvatar";
@@ -217,50 +216,6 @@ export function ProfilePage() {
       )}
     </div>
   );
-}
-
-interface ListState {
-  items: unknown[];
-  loading: boolean;
-  hasMore: boolean;
-  error: string | null;
-  loadMore: () => void;
-  reload: () => void;
-}
-
-function ListFooter({ list, empty }: { list: ListState; empty: string }) {
-  if (list.error) {
-    return (
-      <Alert
-        type="error"
-        showIcon
-        title={list.error}
-        action={<Button onClick={list.reload}>Tentar de novo</Button>}
-      />
-    );
-  }
-  if (list.loading) {
-    return (
-      <Card>
-        <Skeleton active avatar={{ size: "small" }} />
-      </Card>
-    );
-  }
-  if (list.items.length === 0) {
-    return (
-      <Card>
-        <Empty description={empty} />
-      </Card>
-    );
-  }
-  if (list.hasMore) {
-    return (
-      <Button block onClick={list.loadMore}>
-        Carregar mais
-      </Button>
-    );
-  }
-  return null;
 }
 
 function UserTopics({
