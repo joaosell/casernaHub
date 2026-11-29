@@ -9,10 +9,12 @@ export function FavoriteButton({
   topicId,
   favorited,
   withLabel = false,
+  onChange,
 }: {
   topicId: number;
   favorited: boolean;
   withLabel?: boolean;
+  onChange?: (favorited: boolean) => void;
 }) {
   const [saved, setSaved] = useState(favorited);
   const [pending, setPending] = useState(false);
@@ -25,6 +27,7 @@ export function FavoriteButton({
     try {
       const result = await topicsApi.favorite(topicId, !saved);
       setSaved(result.favorited);
+      onChange?.(result.favorited);
       message.success(
         result.favorited
           ? "Tópico salvo nos favoritos."

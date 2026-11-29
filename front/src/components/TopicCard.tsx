@@ -1,5 +1,6 @@
 import { MessageOutlined } from "@ant-design/icons";
 import { Card, Flex, Typography } from "antd";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { topicsApi, type TopicSummary } from "../api/topics";
 import { paths } from "../routes/paths";
@@ -9,7 +10,17 @@ import { CategoryTags } from "./CategoryTags";
 import { FavoriteButton } from "./FavoriteButton";
 import { VoteButtons } from "./VoteButtons";
 
-export function TopicCard({ topic }: { topic: TopicSummary }) {
+interface TopicCardProps {
+  topic: TopicSummary;
+  actions?: ReactNode;
+  onFavoriteChange?: (favorited: boolean) => void;
+}
+
+export function TopicCard({
+  topic,
+  actions,
+  onFavoriteChange,
+}: TopicCardProps) {
   const link = paths.topic(topic.id);
 
   return (
@@ -49,9 +60,14 @@ export function TopicCard({ topic }: { topic: TopicSummary }) {
               {topic.commentsCount === 1 ? "comentário" : "comentários"}
             </Typography.Text>
           </Link>
-          <div style={{ marginLeft: "auto" }}>
-            <FavoriteButton topicId={topic.id} favorited={topic.favorited} />
-          </div>
+          <Flex gap={4} style={{ marginLeft: "auto" }}>
+            {actions}
+            <FavoriteButton
+              topicId={topic.id}
+              favorited={topic.favorited}
+              onChange={onFavoriteChange}
+            />
+          </Flex>
         </Flex>
       </Flex>
     </Card>

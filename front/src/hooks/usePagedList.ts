@@ -77,5 +77,16 @@ export function usePagedList<T>(
       }
     },
     reload: () => setRequest({ key, page: 1 }),
+    updateItem: (match: (item: T) => boolean, update: (item: T) => T | null) =>
+      setResult((previous) => {
+        if (!previous) return previous;
+        const items = previous.items.flatMap((item) => {
+          if (!match(item)) return [item];
+          const next = update(item);
+          return next ? [next] : [];
+        });
+        const removed = previous.items.length - items.length;
+        return { ...previous, items, total: previous.total - removed };
+      }),
   };
 }

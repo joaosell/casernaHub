@@ -11,6 +11,10 @@ export interface Comment extends VoteSummary {
   updatedAt: string;
 }
 
+export interface CommentWithTopic extends Comment {
+  topic: { id: number; title: string };
+}
+
 export const commentsApi = {
   list: (topicId: number) => request<Comment[]>(`/topics/${topicId}/comments`),
 
