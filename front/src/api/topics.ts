@@ -15,6 +15,10 @@ export interface TopicSummary extends VoteSummary {
   updatedAt: string;
 }
 
+export interface TopicDetail extends TopicSummary {
+  content: string;
+}
+
 export interface TopicListParams extends PageParams {
   categoryId?: number;
   q?: string;
@@ -24,6 +28,10 @@ export interface TopicListParams extends PageParams {
 export const topicsApi = {
   list: (params: TopicListParams) =>
     request<Page<TopicSummary>>("/topics", { query: params }),
+
+  get: (id: number) => request<TopicDetail>(`/topics/${id}`),
+
+  remove: (id: number) => request<void>(`/topics/${id}`, { method: "DELETE" }),
 
   vote: (id: number, type: VoteType | null) =>
     request<VoteSummary>(`/topics/${id}/vote`, {

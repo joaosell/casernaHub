@@ -3,16 +3,18 @@ import { Link } from "react-router";
 import type { Author } from "../api/types";
 import { paths } from "../routes/paths";
 import { colors } from "../theme";
-import { formatDateTime, timeAgo } from "../utils/time";
+import { formatDateTime, timeAgo, wasEdited } from "../utils/time";
 import { RoleBadge } from "./RoleBadge";
 import { UserAvatar } from "./UserAvatar";
 
 export function AuthorLine({
   author,
   createdAt,
+  updatedAt,
 }: {
   author: Author;
   createdAt: string;
+  updatedAt?: string;
 }) {
   return (
     <Flex align="center" wrap gap="4px 8px" style={{ fontSize: 13 }}>
@@ -32,6 +34,13 @@ export function AuthorLine({
           <time dateTime={createdAt}>{timeAgo(createdAt)}</time>
         </Typography.Text>
       </Tooltip>
+      {updatedAt && wasEdited(createdAt, updatedAt) && (
+        <Tooltip title={`Editado em ${formatDateTime(updatedAt)}`}>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            (editado)
+          </Typography.Text>
+        </Tooltip>
+      )}
     </Flex>
   );
 }

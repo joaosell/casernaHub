@@ -16,3 +16,58 @@ h4.ant-typography,
 .ant-statistic-content {
   font-weight: 700;
 }
+
+.rich-text {
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.rich-text p {
+  margin: 0 0 0.85em;
+}
+
+.rich-text p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rich-text img {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  margin: 8px 0;
+  border: 1px solid #dcdacb;
+  border-radius: 4px;
+}
+
+.rich-text--compact {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid #e7e9d6;
+}
+
+.comment-highlight {
+  animation: comment-highlight 2s ease-out;
+}
+
+@keyframes comment-highlight {
+  from {
+    background: #e7e9d6;
+  }
+  to {
+    background: #ffffff;
+  }
+}

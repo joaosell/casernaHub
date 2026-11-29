@@ -8,9 +8,11 @@ import { useRequireAuth } from "../hooks/useRequireAuth";
 export function FavoriteButton({
   topicId,
   favorited,
+  withLabel = false,
 }: {
   topicId: number;
   favorited: boolean;
+  withLabel?: boolean;
 }) {
   const [saved, setSaved] = useState(favorited);
   const [pending, setPending] = useState(false);
@@ -35,17 +37,19 @@ export function FavoriteButton({
     }
   }
 
-  return (
-    <Tooltip title={saved ? "Salvo" : "Salvar"}>
-      <Button
-        size="small"
-        type={saved ? "primary" : "text"}
-        icon={saved ? <BookFilled /> : <BookOutlined />}
-        loading={pending}
-        aria-pressed={saved}
-        aria-label={saved ? "Remover dos favoritos" : "Salvar nos favoritos"}
-        onClick={() => void toggle()}
-      />
-    </Tooltip>
+  const label = saved ? "Salvo" : "Salvar";
+  const button = (
+    <Button
+      size="small"
+      type={saved ? "primary" : "text"}
+      icon={saved ? <BookFilled /> : <BookOutlined />}
+      loading={pending}
+      aria-pressed={saved}
+      aria-label={saved ? "Remover dos favoritos" : "Salvar nos favoritos"}
+      onClick={() => void toggle()}
+    >
+      {withLabel && label}
+    </Button>
   );
+  return withLabel ? button : <Tooltip title={label}>{button}</Tooltip>;
 }
