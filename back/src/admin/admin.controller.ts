@@ -14,8 +14,10 @@ import { CommentsService } from '../comments/comments.service';
 import { CommentWithTopicDto } from '../comments/dto/comment.dto';
 import { PageQueryDto } from '../common/dto/page-query.dto';
 import { toPage, type Page } from '../common/dto/page.dto';
+import { isStaff } from '../common/permissions';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { User } from '../users/entities/user.entity';
+import { UserType } from '../users/enums/user-type.enum';
 import { UsersService } from '../users/users.service';
 import {
   AdminUserDto,
@@ -56,6 +58,19 @@ export class AdminController {
       throw new ForbiddenException('Você não pode alterar a própria conta');
     }
     const target = await this.usersService.findByIdOrFail(id);
+    const actorIsAdmin = actor.type === UserType.ADMIN;
+
+    if (dto.type !== undefined && !actorIsAdmin) {
+      throw new ForbiddenException(
+        'Apenas administradores podem alterar papéis',
+      );
+    }
+
+    if (isStaff(target) && !actorIsAdmin) {
+      throw new ForbiddenException(
+        'Apenas administradores podem alterar contas da equipe',
+      );
+    }
 
     const updated = await this.usersService.updateUser(target, {
       ...(dto.type !== undefined && { type: dto.type }),

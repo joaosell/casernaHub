@@ -10,8 +10,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiConflictResponse, ApiTags } from '@nestjs/swagger';
+import { AdminOnly } from '../auth/decorators/admin-only.decorator';
 import { Public } from '../auth/decorators/public.decorator';
-import { StaffOnly } from '../auth/decorators/staff-only.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { CategoriesService } from './categories.service';
 import {
@@ -31,14 +31,14 @@ export class CategoriesController {
     return this.categoriesService.findAllCategories();
   }
 
-  @StaffOnly()
+  @AdminOnly()
   @Post()
   @ApiConflictResponse({ description: 'Já existe uma categoria com o nome.' })
   createCategory(@Body() dto: CreateCategoryDto): Promise<CategoryDto> {
     return this.categoriesService.createCategory(dto);
   }
 
-  @StaffOnly()
+  @AdminOnly()
   @Patch(':id')
   @ApiConflictResponse({ description: 'Já existe uma categoria com o nome.' })
   updateCategory(
@@ -48,7 +48,7 @@ export class CategoriesController {
     return this.categoriesService.updateCategory(id, dto);
   }
 
-  @StaffOnly()
+  @AdminOnly()
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiConflictResponse({ description: 'A categoria tem tópicos.' })

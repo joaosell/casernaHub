@@ -21,10 +21,11 @@ import type { Page } from "../../api/types";
 import { useAuth } from "../../auth/auth-context";
 import { UserAvatar } from "../../components/UserAvatar";
 import { paths } from "../../routes/paths";
-import { ROLE_LABELS } from "../../utils/roles";
+import { isAdmin, isStaff, ROLE_LABELS } from "../../utils/roles";
 
 export function UsersTab() {
   const { user: me } = useAuth();
+  const meIsAdmin = isAdmin(me);
   const { message } = App.useApp();
   const [query, setQuery] = useState({ q: "", page: 1 });
   const [loadedQuery, setLoadedQuery] = useState<typeof query | null>(null);
@@ -111,9 +112,7 @@ export function UsersTab() {
       key: "type",
       width: 170,
       render: (_, item) =>
-        item.id === me?.id ? (
-          ROLE_LABELS[item.type]
-        ) : (
+        meIsAdmin && item.id !== me?.id ? (
           <Select<UserType>
             size="small"
             value={item.type}
@@ -124,6 +123,8 @@ export function UsersTab() {
               (type) => ({ value: type, label: ROLE_LABELS[type] }),
             )}
           />
+        ) : (
+          ROLE_LABELS[item.type]
         ),
     },
     {
@@ -143,6 +144,7 @@ export function UsersTab() {
       align: "right",
       render: (_, item) =>
         item.id !== me?.id &&
+        (meIsAdmin || !isStaff(item)) &&
         (item.suspendedAt ? (
           <Button
             size="small"

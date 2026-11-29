@@ -8,9 +8,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '../users/entities/user.entity';
-import { STAFF_TYPES } from '../users/enums/user-type.enum';
+import { STAFF_TYPES, UserType } from '../users/enums/user-type.enum';
 import { UsersService } from '../users/users.service';
 import {
+  ADMIN_ONLY_KEY,
   AUTH_COOKIE,
   IS_PUBLIC_KEY,
   STAFF_ONLY_KEY,
@@ -36,6 +37,10 @@ export class AuthGuard implements CanActivate {
       STAFF_ONLY_KEY,
       targets,
     );
+    const adminOnly = this.reflector.getAllAndOverride<boolean | undefined>(
+      ADMIN_ONLY_KEY,
+      targets,
+    );
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const user = await this.authenticate(request);
@@ -52,6 +57,9 @@ export class AuthGuard implements CanActivate {
     }
     if (user.suspendedAt) {
       throw new ForbiddenException('Sua conta está suspensa');
+    }
+    if (adminOnly && user.type !== UserType.ADMIN) {
+      throw new ForbiddenException('Apenas administradores podem fazer isso');
     }
     if (staffOnly && !STAFF_TYPES.includes(user.type)) {
       throw new ForbiddenException(
