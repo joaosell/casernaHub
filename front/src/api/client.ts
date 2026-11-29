@@ -19,6 +19,7 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  query?: object;
 }
 
 interface ErrorBody {
@@ -26,13 +27,24 @@ interface ErrorBody {
   errors?: FieldErrors;
 }
 
+function toQueryString(query: object = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+
 export async function request<T>(
   path: string,
-  { method = "GET", body }: RequestOptions = {},
+  { method = "GET", body, query }: RequestOptions = {},
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch("/api" + path, {
+    response = await fetch("/api" + path + toQueryString(query), {
       method,
       credentials: "include",
       headers:

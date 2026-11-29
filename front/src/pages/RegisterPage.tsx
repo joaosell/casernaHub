@@ -1,7 +1,8 @@
 import { Alert, App, Button, Form, Input } from "antd";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { RegisterInput } from "../api/auth";
 import { useAuth } from "../auth/auth-context";
+import { redirectTarget } from "../auth/redirect";
 import { AuthCard } from "../components/AuthCard";
 import { useFormSubmit } from "../hooks/useFormSubmit";
 import { paths } from "../routes/paths";
@@ -11,6 +12,7 @@ export function RegisterPage() {
   const { register } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { onFinish, submitting, formError, clearFormError } = useFormSubmit(
     form,
@@ -19,7 +21,7 @@ export function RegisterPage() {
       message.success(
         `Conta criada! Boas-vindas ao CasernaHub, ${user.name.split(" ")[0]}.`,
       );
-      navigate(paths.home, { replace: true });
+      navigate(redirectTarget(location), { replace: true });
     },
   );
 
@@ -29,7 +31,10 @@ export function RegisterPage() {
       subtitle="Cadastre-se para criar tópicos, comentar e votar."
       footer={
         <>
-          Já tem conta? <Link to={paths.login}>Entrar</Link>
+          Já tem conta?{" "}
+          <Link to={paths.login} state={location.state}>
+            Entrar
+          </Link>
         </>
       }
     >

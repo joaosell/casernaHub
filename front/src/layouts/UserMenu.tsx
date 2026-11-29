@@ -1,4 +1,8 @@
-import { DownOutlined, LogoutOutlined } from "@ant-design/icons";
+import {
+  DownOutlined,
+  LogoutOutlined,
+  SafetyCertificateOutlined,
+} from "@ant-design/icons";
 import { App, Button, Dropdown } from "antd";
 import { useNavigate } from "react-router";
 import type { AuthUser } from "../api/auth";
@@ -6,6 +10,7 @@ import { errorMessage } from "../api/client";
 import { useAuth } from "../auth/auth-context";
 import { UserAvatar } from "../components/UserAvatar";
 import { paths } from "../routes/paths";
+import { isStaff } from "../utils/roles";
 
 export function UserMenu({ user }: { user: AuthUser }) {
   const { logout } = useAuth();
@@ -30,6 +35,15 @@ export function UserMenu({ user }: { user: AuthUser }) {
             type: "group",
             label: `@${user.username}`,
             children: [
+              ...(isStaff(user)
+                ? [
+                    {
+                      key: "admin",
+                      icon: <SafetyCertificateOutlined />,
+                      label: "Painel de moderação",
+                    },
+                  ]
+                : []),
               {
                 key: "logout",
                 icon: <LogoutOutlined />,
@@ -40,6 +54,9 @@ export function UserMenu({ user }: { user: AuthUser }) {
           },
         ],
         onClick: ({ key }) => {
+          if (key === "admin") {
+            navigate(paths.admin);
+          }
           if (key === "logout") {
             void handleLogout();
           }

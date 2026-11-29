@@ -1,7 +1,8 @@
 import { Alert, App, Button, Form, Input } from "antd";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { LoginInput } from "../api/auth";
 import { useAuth } from "../auth/auth-context";
+import { redirectTarget } from "../auth/redirect";
 import { AuthCard } from "../components/AuthCard";
 import { useFormSubmit } from "../hooks/useFormSubmit";
 import { paths } from "../routes/paths";
@@ -11,13 +12,14 @@ export function LoginPage() {
   const { login } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { onFinish, submitting, formError, clearFormError } = useFormSubmit(
     form,
     async (values) => {
       const user = await login(values);
       message.success(`Olá, ${user.name.split(" ")[0]}!`);
-      navigate(paths.home, { replace: true });
+      navigate(redirectTarget(location), { replace: true });
     },
   );
 
@@ -27,7 +29,10 @@ export function LoginPage() {
       subtitle="Acesse sua conta para participar das discussões."
       footer={
         <>
-          Ainda não tem conta? <Link to={paths.register}>Cadastre-se</Link>
+          Ainda não tem conta?{" "}
+          <Link to={paths.register} state={location.state}>
+            Cadastre-se
+          </Link>
         </>
       }
     >
