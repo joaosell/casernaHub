@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Comment } from '../comments/entities/comment.entity';
 import { findOrFail } from '../common/find-or-fail';
 import { likePattern } from '../common/sql';
+import { Topic } from '../topics/entities/topic.entity';
+import { ProfileDto } from './dto/profile.dto';
 import { User } from './entities/user.entity';
 
 export type CreateUserData = Pick<
@@ -15,6 +18,10 @@ export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
+    @InjectRepository(Topic)
+    private readonly topicsRepository: Repository<Topic>,
+    @InjectRepository(Comment)
+    private readonly commentsRepository: Repository<Comment>,
   ) {}
 
   findById(id: number): Promise<User | null> {
@@ -43,8 +50,21 @@ export class UsersService {
     return findOrFail(this.usersRepository, { id }, 'Usuário não encontrado');
   }
 
-  findByUsername(username: string): Promise<User | null> {
-    return this.usersRepository.findOneBy({ username: username.toLowerCase() });
+  findByUsernameOrFail(username: string): Promise<User> {
+    return findOrFail(
+      this.usersRepository,
+      { username: username.toLowerCase() },
+      'Usuário não encontrado',
+    );
+  }
+
+  async findProfile(username: string): Promise<ProfileDto> {
+    const user = await this.findByUsernameOrFail(username);
+    const [topicsCount, commentsCount] = await Promise.all([
+      this.topicsRepository.countBy({ userId: user.id }),
+      this.commentsRepository.countBy({ userId: user.id }),
+    ]);
+    return ProfileDto.fromEntity(user, { topicsCount, commentsCount });
   }
 
   searchUser(
