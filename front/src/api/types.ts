@@ -1,3 +1,5 @@
+import type { UserType } from "./auth";
+
 export interface Page<T> {
   items: T[];
   total: number;
@@ -9,4 +11,19 @@ export interface Page<T> {
 export interface PageParams {
   page?: number;
   pageSize?: number;
+}
+
+export interface Author {
+  id: number;
+  name: string;
+  username: string;
+  type: UserType;
+}
+
+export type VoteType = "like" | "dislike";
+
+export interface VoteSummary {
+  likes: number;
+  dislikes: number;
+  myVote: VoteType | null;
 }

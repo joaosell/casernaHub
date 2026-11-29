@@ -3,6 +3,7 @@ export const paths = {
   login: "/login",
   register: "/cadastro",
   admin: "/moderacao",
+  topic: (id: number) => `/topicos/${id}`,
   profile: (username: string) => `/u/${username}`,
   profilePattern: "/u/:username",
 } as const;
