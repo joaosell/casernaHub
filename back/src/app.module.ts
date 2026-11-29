@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
+import { AnnouncementsModule } from './announcements/announcements.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EnvironmentVariables, validateEnv } from './config/env.validation';
@@ -30,6 +31,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     AdminModule,
     CategoriesModule,
+    AnnouncementsModule,
   ],
   controllers: [HealthController],
 })
