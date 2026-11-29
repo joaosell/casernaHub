@@ -1,3 +1,4 @@
+import { PlusOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
@@ -15,8 +16,10 @@ import {
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { topicsApi, type TopicSort } from "../api/topics";
+import { useAuth } from "../auth/auth-context";
 import { CommunityNotices } from "../components/CommunityNotices";
 import { TopicCard } from "../components/TopicCard";
+import { useTopicComposer } from "../composer/topic-composer-context";
 import { useCategories } from "../hooks/useCategories";
 import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
 import { usePagedList } from "../hooks/usePagedList";
@@ -24,6 +27,8 @@ import { usePagedList } from "../hooks/usePagedList";
 export function HomePage() {
   const [params, setParams] = useSearchParams();
   const categories = useCategories();
+  const { user } = useAuth();
+  const { openNew } = useTopicComposer();
 
   const categoryId = Number(params.get("categoria")) || undefined;
   const q = params.get("q") ?? "";
@@ -183,7 +188,17 @@ export function HomePage() {
                     ? "Nenhum tópico encontrado com esses filtros."
                     : "Ainda não há tópicos. Que tal começar a conversa?"
                 }
-              />
+              >
+                {user && (
+                  <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    onClick={openNew}
+                  >
+                    Criar tópico
+                  </Button>
+                )}
+              </Empty>
             </Card>
           )}
         </Flex>

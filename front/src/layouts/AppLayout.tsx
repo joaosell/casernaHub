@@ -1,7 +1,10 @@
-import { Button, Flex, Layout, Typography } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Flex, Grid, Layout, Typography } from "antd";
 import { Link, Outlet, ScrollRestoration, useNavigate } from "react-router";
 import logo from "../assets/logo.png";
 import { useAuth } from "../auth/auth-context";
+import { TopicComposerProvider } from "../composer/TopicComposerProvider";
+import { useTopicComposer } from "../composer/topic-composer-context";
 import { paths } from "../routes/paths";
 import { colors } from "../theme";
 import { UserMenu } from "./UserMenu";
@@ -10,13 +13,27 @@ const CONTENT_WIDTH = 1200;
 
 function HeaderActions() {
   const { user, isLoading } = useAuth();
+  const { openNew } = useTopicComposer();
+  const screens = Grid.useBreakpoint();
   const navigate = useNavigate();
 
   if (isLoading) {
     return null;
   }
   if (user) {
-    return <UserMenu user={user} />;
+    return (
+      <>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          aria-label="Novo tópico"
+          onClick={openNew}
+        >
+          {screens.sm && "Novo tópico"}
+        </Button>
+        <UserMenu user={user} />
+      </>
+    );
   }
   return (
     <>
@@ -31,6 +48,14 @@ function HeaderActions() {
 }
 
 export function AppLayout() {
+  return (
+    <TopicComposerProvider>
+      <AppShell />
+    </TopicComposerProvider>
+  );
+}
+
+function AppShell() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <ScrollRestoration />

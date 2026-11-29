@@ -1,6 +1,7 @@
 import {
   ArrowLeftOutlined,
   DeleteOutlined,
+  EditOutlined,
   ShareAltOutlined,
 } from "@ant-design/icons";
 import { App, Button, Card, Flex, Result, Skeleton, Typography } from "antd";
@@ -15,6 +16,7 @@ import { CommentsSection } from "../components/CommentsSection";
 import { FavoriteButton } from "../components/FavoriteButton";
 import { RichText } from "../components/RichText";
 import { VoteButtons } from "../components/VoteButtons";
+import { useTopicComposer } from "../composer/topic-composer-context";
 import { paths } from "../routes/paths";
 import { colors } from "../theme";
 import { canManage } from "../utils/roles";
@@ -31,6 +33,7 @@ export function TopicPage() {
   const topicId = Number(id);
   const valid = Number.isInteger(topicId) && topicId > 0;
   const { user, isLoading: authLoading } = useAuth();
+  const { openEdit } = useTopicComposer();
   const [result, setResult] = useState<TopicResult>();
   const { message, modal } = App.useApp();
   const navigate = useNavigate();
@@ -171,15 +174,27 @@ export function TopicPage() {
                 Compartilhar
               </Button>
               {canManage(user, topic.author.id) && (
-                <Button
-                  size="small"
-                  danger
-                  icon={<DeleteOutlined />}
-                  style={{ marginLeft: "auto" }}
-                  onClick={confirmRemove}
-                >
-                  Remover
-                </Button>
+                <Flex gap={4} style={{ marginLeft: "auto" }}>
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    onClick={() =>
+                      openEdit(topic, (saved) =>
+                        setResult({ key, topic: saved }),
+                      )
+                    }
+                  >
+                    Editar
+                  </Button>
+                  <Button
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    onClick={confirmRemove}
+                  >
+                    Remover
+                  </Button>
+                </Flex>
               )}
             </Flex>
           </>

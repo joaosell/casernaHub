@@ -25,11 +25,23 @@ export interface TopicListParams extends PageParams {
   sort?: TopicSort;
 }
 
+export interface TopicInput {
+  title: string;
+  content: string;
+  categoryIds: number[];
+}
+
 export const topicsApi = {
   list: (params: TopicListParams) =>
     request<Page<TopicSummary>>("/topics", { query: params }),
 
   get: (id: number) => request<TopicDetail>(`/topics/${id}`),
+
+  create: (input: TopicInput) =>
+    request<TopicDetail>("/topics", { method: "POST", body: input }),
+
+  update: (id: number, input: TopicInput) =>
+    request<TopicDetail>(`/topics/${id}`, { method: "PATCH", body: input }),
 
   remove: (id: number) => request<void>(`/topics/${id}`, { method: "DELETE" }),
 
