@@ -9,6 +9,7 @@ import {
   Typography,
 } from "antd";
 import { useSearchParams } from "react-router";
+import { CommunityNotices } from "../components/CommunityNotices";
 import { useCategories } from "../hooks/useCategories";
 
 export function HomePage() {
@@ -68,7 +69,7 @@ export function HomePage() {
           )}
         </Card>
       </Col>
-      <Col xs={24} md={17} lg={19}>
+      <Col xs={24} md={17} lg={13}>
         <Typography.Title level={2} style={{ marginBottom: 4 }}>
           Tópicos · {category?.name ?? "Todas"}
         </Typography.Title>
@@ -80,6 +81,9 @@ export function HomePage() {
         <Card style={{ marginTop: 16 }}>
           <Empty description="Os tópicos da comunidade vão aparecer aqui." />
         </Card>
+      </Col>
+      <Col xs={0} lg={6}>
+        <CommunityNotices />
       </Col>
     </Row>
   );

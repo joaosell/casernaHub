@@ -1,5 +1,6 @@
 import { Tabs, Typography } from "antd";
 import { useSearchParams } from "react-router";
+import { AnnouncementsTab } from "./admin/AnnouncementsTab";
 import { CategoriesTab } from "./admin/CategoriesTab";
 import { UsersTab } from "./admin/UsersTab";
 
@@ -7,6 +8,7 @@ export function AdminPage() {
   const [params, setParams] = useSearchParams();
   const tabs = [
     { key: "usuarios", label: "Usuários", children: <UsersTab /> },
+    { key: "avisos", label: "Regras e avisos", children: <AnnouncementsTab /> },
     { key: "categorias", label: "Categorias", children: <CategoriesTab /> },
   ];
   const activeTab =
