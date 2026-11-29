@@ -25,6 +25,9 @@ import { topicsApi, type TopicSummary } from "../api/topics";
 import { usersApi, type Profile } from "../api/users";
 import { useAuth } from "../auth/auth-context";
 import { CommentRow } from "../components/CommentRow";
+import { CommunityNotices } from "../components/CommunityNotices";
+import { ForumLayout } from "../components/ForumLayout";
+import { PopularTopics } from "../components/PopularTopics";
 import { EditProfileModal } from "../components/EditProfileModal";
 import { ListFooter } from "../components/ListFooter";
 import { RoleBadge } from "../components/RoleBadge";
@@ -112,89 +115,100 @@ export function ProfilePage() {
   }
 
   return (
-    <div style={{ maxWidth: 820, margin: "0 auto" }}>
-      <Link
-        to={paths.home}
-        style={{ display: "inline-block", marginBottom: 12, fontWeight: 600 }}
-      >
-        <ArrowLeftOutlined /> Voltar para o fórum
-      </Link>
-      <Card style={{ borderTop: `4px solid ${colors.olive}` }}>
-        {profile ? (
-          <Flex gap={24} wrap>
-            <UserAvatar name={profile.name} size={88} />
-            <Flex vertical gap={16} style={{ flex: "1 1 320px", minWidth: 0 }}>
-              <div>
-                <Flex align="center" gap={8} wrap>
-                  <Typography.Title level={2} style={{ margin: 0 }}>
-                    {profile.name}
-                  </Typography.Title>
-                  <RoleBadge type={profile.type} />
-                  {profile.suspended && (
-                    <Tooltip title="Conta suspensa pela moderação">
-                      <Tag color="error" icon={<StopOutlined />}>
-                        Suspenso
-                      </Tag>
-                    </Tooltip>
-                  )}
-                  {isOwn && (
-                    <Button
-                      icon={<EditOutlined />}
-                      style={{ marginLeft: "auto" }}
-                      onClick={() => setEditing(true)}
-                    >
-                      Editar perfil
-                    </Button>
-                  )}
+    <>
+      <ForumLayout left={<PopularTopics />} right={<CommunityNotices />}>
+        <Link
+          to={paths.home}
+          style={{ display: "inline-block", marginBottom: 12, fontWeight: 600 }}
+        >
+          <ArrowLeftOutlined /> Voltar para o fórum
+        </Link>
+        <Card style={{ borderTop: `4px solid ${colors.olive}` }}>
+          {profile ? (
+            <Flex gap={24} wrap>
+              <UserAvatar name={profile.name} size={88} />
+              <Flex
+                vertical
+                gap={16}
+                style={{ flex: "1 1 240px", minWidth: 0 }}
+              >
+                <div>
+                  <Flex align="center" gap={8} wrap>
+                    <Typography.Title level={2} style={{ margin: 0 }}>
+                      {profile.name}
+                    </Typography.Title>
+                    <RoleBadge type={profile.type} />
+                    {profile.suspended && (
+                      <Tooltip title="Conta suspensa pela moderação">
+                        <Tag color="error" icon={<StopOutlined />}>
+                          Suspenso
+                        </Tag>
+                      </Tooltip>
+                    )}
+                    {isOwn && (
+                      <Button
+                        icon={<EditOutlined />}
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => setEditing(true)}
+                      >
+                        Editar perfil
+                      </Button>
+                    )}
+                  </Flex>
+                  <Typography.Text type="secondary">
+                    @{profile.username} · {ROLE_LABELS[profile.type]} ·{" "}
+                    <CalendarOutlined /> Membro desde{" "}
+                    {new Date(profile.createdAt).toLocaleDateString("pt-BR", {
+                      dateStyle: "long",
+                    })}
+                  </Typography.Text>
+                </div>
+                <div>
+                  <Typography.Text
+                    type="secondary"
+                    strong
+                    style={{
+                      fontSize: 12,
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    Biografia
+                  </Typography.Text>
+                  <Typography.Paragraph
+                    type={profile.bio ? undefined : "secondary"}
+                    style={{ margin: 0, whiteSpace: "pre-line" }}
+                  >
+                    {profile.bio ?? "Nenhuma biografia ainda."}
+                  </Typography.Paragraph>
+                </div>
+                <Flex gap={32}>
+                  <Statistic title="Tópicos" value={profile.topicsCount} />
+                  <Statistic
+                    title="Comentários"
+                    value={profile.commentsCount}
+                  />
                 </Flex>
-                <Typography.Text type="secondary">
-                  @{profile.username} · {ROLE_LABELS[profile.type]} ·{" "}
-                  <CalendarOutlined /> Membro desde{" "}
-                  {new Date(profile.createdAt).toLocaleDateString("pt-BR", {
-                    dateStyle: "long",
-                  })}
-                </Typography.Text>
-              </div>
-              <div>
-                <Typography.Text
-                  type="secondary"
-                  strong
-                  style={{
-                    fontSize: 12,
-                    letterSpacing: "0.1em",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  Biografia
-                </Typography.Text>
-                <Typography.Paragraph
-                  type={profile.bio ? undefined : "secondary"}
-                  style={{ margin: 0, whiteSpace: "pre-line" }}
-                >
-                  {profile.bio ?? "Nenhuma biografia ainda."}
-                </Typography.Paragraph>
-              </div>
-              <Flex gap={32}>
-                <Statistic title="Tópicos" value={profile.topicsCount} />
-                <Statistic title="Comentários" value={profile.commentsCount} />
               </Flex>
             </Flex>
-          </Flex>
-        ) : (
-          <Skeleton active avatar={{ size: 88 }} paragraph={{ rows: 4 }} />
+          ) : (
+            <Skeleton active avatar={{ size: 88 }} paragraph={{ rows: 4 }} />
+          )}
+        </Card>
+        {profile && !authLoading && (
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) =>
+              setParams(key === "topicos" ? {} : { aba: key }, {
+                replace: true,
+              })
+            }
+            destroyOnHidden
+            items={tabs}
+            style={{ marginTop: 20 }}
+          />
         )}
-      </Card>
-      {profile && !authLoading && (
-        <Tabs
-          activeKey={activeTab}
-          onChange={(key) =>
-            setParams(key === "topicos" ? {} : { aba: key }, { replace: true })
-          }
-          destroyOnHidden
-          items={tabs}
-          style={{ marginTop: 20 }}
-        />
-      )}
+      </ForumLayout>
       {isOwn && (
         <EditProfileModal
           open={editing}
@@ -214,7 +228,7 @@ export function ProfilePage() {
           }
         />
       )}
-    </div>
+    </>
   );
 }
 

@@ -86,7 +86,6 @@ export function EditProfileModal({
       <Form.Item
         label="Biografia"
         name="bio"
-        extra="Conte sua ligação com o meio militar (ex.: oficial da reserva, fã de história militar)."
       >
         <Input.TextArea
           maxLength={500}

@@ -89,9 +89,7 @@ export function CommentRow({
         <RichText text={comment.content} compact />
       </div>
       <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-        {comment.likes} {comment.likes === 1 ? "curtida" : "curtidas"} ·{" "}
-        {comment.dislikes}{" "}
-        {comment.dislikes === 1 ? "não curtida" : "não curtidas"}
+        {comment.likes} FO+ · {comment.dislikes} FO−
       </Typography.Text>
     </Card>
   );

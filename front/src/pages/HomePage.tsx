@@ -3,21 +3,24 @@ import {
   Alert,
   Button,
   Card,
-  Col,
   Empty,
   Flex,
-  Input,
-  Menu,
-  Row,
+  Grid,
   Select,
   Skeleton,
   Typography,
 } from "antd";
-import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { topicsApi, type TopicSort } from "../api/topics";
 import { useAuth } from "../auth/auth-context";
+import {
+  ALL_CATEGORIES,
+  CategoryNav,
+  CategorySelect,
+} from "../components/CategoryNav";
 import { CommunityNotices } from "../components/CommunityNotices";
+import { ForumLayout } from "../components/ForumLayout";
+import { PopularTopics } from "../components/PopularTopics";
 import { TopicCard } from "../components/TopicCard";
 import { useTopicComposer } from "../composer/topic-composer-context";
 import { useCategories } from "../hooks/useCategories";
@@ -29,6 +32,7 @@ export function HomePage() {
   const categories = useCategories();
   const { user } = useAuth();
   const { openNew } = useTopicComposer();
+  const screens = Grid.useBreakpoint();
 
   const categoryId = Number(params.get("categoria")) || undefined;
   const q = params.get("q") ?? "";
@@ -36,13 +40,6 @@ export function HomePage() {
     (["top", "commented"] as const).find(
       (value) => value === params.get("ordem"),
     ) ?? "recent";
-
-  const [search, setSearch] = useState(q);
-  const [searchedQ, setSearchedQ] = useState(q);
-  if (searchedQ !== q) {
-    setSearchedQ(q);
-    setSearch(q);
-  }
 
   const feed = usePagedList(`${categoryId}|${q}|${sort}`, (page) =>
     topicsApi.list({ page, pageSize: 10, categoryId, q, sort }),
@@ -53,15 +50,7 @@ export function HomePage() {
   );
 
   const category = categories?.find((item) => item.id === categoryId);
-  const selectedKey = category ? String(category.id) : "all";
-  const items = categories && [
-    { key: "all", label: "Todas" },
-    ...categories.map((item) => ({
-      key: String(item.id),
-      label: item.name,
-      title: item.description ?? item.name,
-    })),
-  ];
+  const selectedKey = category ? String(category.id) : ALL_CATEGORIES;
 
   function updateParams(changes: Record<string, string | undefined>) {
     const next = new URLSearchParams(params);
@@ -73,149 +62,124 @@ export function HomePage() {
   }
 
   function selectCategory(key: string) {
-    updateParams({ categoria: key === "all" ? undefined : key });
+    updateParams({ categoria: key === ALL_CATEGORIES ? undefined : key });
   }
 
   return (
-    <Row gutter={[24, 16]} align="stretch">
-      <Col xs={24} md={0}>
-        <Select
-          value={items && selectedKey}
-          options={items}
-          fieldNames={{ value: "key" }}
-          loading={!items}
-          onChange={selectCategory}
-          prefix="Categoria:"
-          aria-label="Categoria"
-          style={{ width: "100%" }}
-        />
-      </Col>
-      <Col xs={0} md={7} lg={5}>
-        <Card
-          size="small"
-          title="Categorias"
-          style={{ position: "sticky", top: 88 }}
-          styles={{ body: { padding: 8 } }}
-        >
-          {items ? (
-            <Menu
-              mode="inline"
-              inlineIndent={12}
-              selectedKeys={[selectedKey]}
-              onClick={({ key }) => selectCategory(key)}
-              items={items}
-            />
-          ) : (
-            <Skeleton active title={false} paragraph={{ rows: 6 }} />
-          )}
-        </Card>
-      </Col>
-      <Col xs={24} md={17} lg={13}>
-        <Flex
-          align="center"
-          justify="space-between"
-          wrap
-          gap={12}
-          style={{ marginBottom: 12 }}
-        >
-          <div>
-            <Typography.Title level={2} style={{ margin: 0 }}>
-              Tópicos · {category?.name ?? "Todas"}
-            </Typography.Title>
-            {category?.description && (
-              <Typography.Text type="secondary">
-                {category.description}
-              </Typography.Text>
-            )}
-          </div>
-          <Select<TopicSort>
-            value={sort}
-            onChange={(value) =>
-              updateParams({ ordem: value === "recent" ? undefined : value })
-            }
-            options={[
-              { value: "recent", label: "Mais recentes" },
-              { value: "top", label: "Mais curtidos" },
-              { value: "commented", label: "Mais comentados" },
-            ]}
-            aria-label="Ordenar"
-            style={{ width: 170 }}
-          />
+    <ForumLayout
+      left={
+        <Flex vertical gap={16}>
+          <CategoryNav selectedKey={selectedKey} onSelect={selectCategory} />
+          <PopularTopics />
         </Flex>
+      }
+      right={<CommunityNotices />}
+    >
+      {!screens.md && (
+        <Flex style={{ marginBottom: 16 }}>
+          <CategorySelect selectedKey={selectedKey} onSelect={selectCategory} />
+        </Flex>
+      )}
+      <Flex
+        align="center"
+        justify="space-between"
+        wrap
+        gap={12}
+        style={{ marginBottom: 12 }}
+      >
+        <div>
+          <Typography.Title level={2} style={{ margin: 0 }}>
+            Tópicos · {category?.name ?? "Todas"}
+          </Typography.Title>
+          {category?.description && (
+            <Typography.Text type="secondary">
+              {category.description}
+            </Typography.Text>
+          )}
+        </div>
+        <Select<TopicSort>
+          value={sort}
+          onChange={(value) =>
+            updateParams({ ordem: value === "recent" ? undefined : value })
+          }
+          options={[
+            { value: "recent", label: "Mais recentes" },
+            { value: "top", label: "Mais FO+" },
+            { value: "commented", label: "Mais comentados" },
+          ]}
+          aria-label="Ordenar"
+          style={{ width: 170 }}
+        />
+      </Flex>
 
-        <Input.Search
-          placeholder="Buscar por palavra no título ou conteúdo"
-          allowClear
-          size="large"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          onSearch={(value) => updateParams({ q: value.trim() || undefined })}
+      {q && !feed.loading && (
+        <Flex align="center" gap={8} style={{ marginBottom: 12 }}>
+          <Typography.Text type="secondary">
+            {feed.total} {feed.total === 1 ? "resultado" : "resultados"} para
+            &ldquo;{q}&rdquo;
+          </Typography.Text>
+          <Button
+            size="small"
+            type="link"
+            onClick={() => updateParams({ q: undefined })}
+          >
+            Limpar busca
+          </Button>
+        </Flex>
+      )}
+
+      {feed.error && (
+        <Alert
+          type="error"
+          showIcon
+          title={feed.error}
+          action={<Button onClick={feed.reload}>Tentar de novo</Button>}
           style={{ marginBottom: 16 }}
         />
+      )}
 
-        {q && !feed.loading && (
-          <Typography.Paragraph type="secondary">
-            {feed.total} {feed.total === 1 ? "resultado" : "resultados"} para "
-            {q}"
-          </Typography.Paragraph>
-        )}
-
-        {feed.error && (
-          <Alert
-            type="error"
-            showIcon
-            title={feed.error}
-            action={<Button onClick={feed.reload}>Tentar de novo</Button>}
-            style={{ marginBottom: 16 }}
-          />
-        )}
-
-        <Flex vertical gap={12}>
-          {feed.items.map((topic) => (
-            <TopicCard key={topic.id} topic={topic} />
-          ))}
-          {feed.loading &&
-            Array.from({ length: feed.items.length ? 1 : 3 }, (_, index) => (
-              <Card key={index}>
-                <Skeleton active avatar={{ size: "small" }} />
-              </Card>
-            ))}
-          {!feed.loading && !feed.error && feed.items.length === 0 && (
-            <Card>
-              <Empty
-                description={
-                  q || categoryId
-                    ? "Nenhum tópico encontrado com esses filtros."
-                    : "Ainda não há tópicos. Que tal começar a conversa?"
-                }
-              >
-                {user && (
-                  <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={openNew}
-                  >
-                    Criar tópico
-                  </Button>
-                )}
-              </Empty>
+      <Flex vertical gap={12}>
+        {feed.items.map((topic) => (
+          <TopicCard key={topic.id} topic={topic} />
+        ))}
+        {feed.loading &&
+          Array.from({ length: feed.items.length ? 1 : 3 }, (_, index) => (
+            <Card key={index}>
+              <Skeleton active avatar={{ size: "small" }} />
             </Card>
-          )}
-        </Flex>
-
-        <div ref={sentinel} />
-        {!feed.loading && !feed.hasMore && feed.items.length > 0 && (
-          <Typography.Paragraph
-            type="secondary"
-            style={{ marginTop: 20, textAlign: "center", fontSize: 13 }}
-          >
-            Você viu todos os tópicos.
-          </Typography.Paragraph>
+          ))}
+        {!feed.loading && !feed.error && feed.items.length === 0 && (
+          <Card>
+            <Empty
+              description={
+                q || categoryId
+                  ? "Nenhum tópico encontrado com esses filtros."
+                  : "Ainda não há tópicos. Que tal começar a conversa?"
+              }
+            >
+              {user && (
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={openNew}
+                >
+                  Criar tópico
+                </Button>
+              )}
+            </Empty>
+          </Card>
         )}
-      </Col>
-      <Col xs={0} lg={6}>
-        <CommunityNotices />
-      </Col>
-    </Row>
+      </Flex>
+
+      <div ref={sentinel} />
+      {!feed.loading && !feed.hasMore && feed.items.length > 0 && (
+        <Typography.Paragraph
+          type="secondary"
+          style={{ marginTop: 20, textAlign: "center", fontSize: 13 }}
+        >
+          Você viu todos os tópicos.
+        </Typography.Paragraph>
+      )}
+    </ForumLayout>
   );
 }

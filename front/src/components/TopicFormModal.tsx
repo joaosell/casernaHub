@@ -131,7 +131,6 @@ export function TopicFormModal({
         label="Conteúdo"
         name="content"
         validateFirst
-        extra="Use **negrito**, deixe uma linha em branco entre parágrafos e cole links de imagens."
         rules={[
           {
             required: true,

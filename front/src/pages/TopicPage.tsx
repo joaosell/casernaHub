@@ -13,6 +13,9 @@ import { useAuth } from "../auth/auth-context";
 import { AuthorLine } from "../components/AuthorLine";
 import { CategoryTags } from "../components/CategoryTags";
 import { CommentsSection } from "../components/CommentsSection";
+import { CommunityNotices } from "../components/CommunityNotices";
+import { ForumLayout } from "../components/ForumLayout";
+import { PopularTopics } from "../components/PopularTopics";
 import { FavoriteButton } from "../components/FavoriteButton";
 import { RichText } from "../components/RichText";
 import { VoteButtons } from "../components/VoteButtons";
@@ -110,7 +113,7 @@ export function TopicPage() {
   }
 
   return (
-    <div style={{ maxWidth: 820, margin: "0 auto" }}>
+    <ForumLayout left={<PopularTopics />} right={<CommunityNotices />}>
       <Link
         to={paths.home}
         style={{ display: "inline-block", marginBottom: 12, fontWeight: 600 }}
@@ -203,6 +206,6 @@ export function TopicPage() {
         )}
       </Card>
       {topic && <CommentsSection key={key} topicId={topic.id} />}
-    </div>
+    </ForumLayout>
   );
 }

@@ -1,4 +1,6 @@
 import type { ThemeConfig } from "antd";
+import camoDark from "./assets/camo-dark.png";
+import camoLight from "./assets/camo-light.png";
 
 export const colors = {
   olive: "#4a5422",
@@ -11,6 +13,18 @@ export const colors = {
   textMuted: "#6b6c5c",
   brass: "#9a7424",
   danger: "#a33a2b",
+} as const;
+
+export const camoBackground = {
+  backgroundColor: colors.sand,
+  backgroundImage: `url(${camoLight})`,
+  backgroundSize: "256px 256px",
+} as const;
+
+export const camoDarkBackground = {
+  backgroundColor: colors.oliveDark,
+  backgroundImage: `linear-gradient(rgba(25, 29, 11, 0.5), rgba(25, 29, 11, 0.5)), url(${camoDark})`,
+  backgroundSize: "auto, 256px 256px",
 } as const;
 
 export const appTheme: ThemeConfig = {
@@ -34,7 +48,7 @@ export const appTheme: ThemeConfig = {
     Layout: {
       headerBg: "#ffffff",
       headerHeight: 64,
-      headerPadding: "0 24px",
+      headerPadding: "0 clamp(12px, 1.5vw, 24px)",
       footerBg: colors.oliveDark,
       bodyBg: colors.sand,
     },
@@ -45,6 +59,7 @@ export const appTheme: ThemeConfig = {
     },
     Card: {
       headerFontSize: 15,
+      headerBg: "#f8f7f0",
     },
     Tabs: {
       titleFontSize: 15,

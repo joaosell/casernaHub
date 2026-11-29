@@ -24,7 +24,11 @@ export function TopicCard({
   const link = paths.topic(topic.id);
 
   return (
-    <Card styles={{ body: { padding: "16px 20px 12px" } }}>
+    <Card
+      hoverable
+      style={{ borderLeft: `3px solid ${colors.olive}`, cursor: "default" }}
+      styles={{ body: { padding: "16px 20px 12px" } }}
+    >
       <Flex vertical gap={8}>
         <AuthorLine author={topic.author} createdAt={topic.createdAt} />
         <Link to={link}>

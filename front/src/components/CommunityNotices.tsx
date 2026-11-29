@@ -1,15 +1,11 @@
 import { NotificationOutlined } from "@ant-design/icons";
-import { Button, Card, Flex, Skeleton, Typography } from "antd";
+import { Card, Flex, Skeleton, Typography } from "antd";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { announcementsApi, type Announcement } from "../api/announcements";
-import { useAuth } from "../auth/auth-context";
-import { paths } from "../routes/paths";
 import { colors } from "../theme";
+import { SectionLabel } from "./SectionLabel";
 
 export function CommunityNotices() {
-  const { user, isLoading } = useAuth();
-  const navigate = useNavigate();
   const [items, setItems] = useState<Announcement[]>();
 
   useEffect(() => {
@@ -28,23 +24,8 @@ export function CommunityNotices() {
 
   return (
     <Flex vertical gap={16}>
-      {!isLoading && !user && (
-        <Card
-          size="small"
-          title="Aliste-se"
-          style={{ borderTop: `3px solid ${colors.olive}` }}
-        >
-          <Typography.Paragraph>
-            Crie sua conta para publicar histórias, comentar e salvar tópicos.
-          </Typography.Paragraph>
-          <Button type="primary" block onClick={() => navigate(paths.register)}>
-            Criar conta
-          </Button>
-        </Card>
-      )}
-
       {!items && (
-        <Card size="small">
+        <Card>
           <Skeleton active paragraph={{ rows: 4 }} />
         </Card>
       )}
@@ -52,7 +33,6 @@ export function CommunityNotices() {
       {announcements?.map((item) => (
         <Card
           key={item.id}
-          size="small"
           style={{
             background: colors.oliveDark,
             borderColor: colors.oliveDark,
@@ -61,12 +41,17 @@ export function CommunityNotices() {
           <Typography.Text
             strong
             className="display"
-            style={{ display: "block", fontSize: 16, color: "#ffffff" }}
+            style={{
+              display: "block",
+              marginBottom: 6,
+              fontSize: 20,
+              color: "#ffffff",
+            }}
           >
             <NotificationOutlined /> {item.title}
           </Typography.Text>
           <Typography.Text
-            style={{ fontSize: 13, color: "rgba(255, 255, 255, 0.85)" }}
+            style={{ fontSize: 15, color: "rgba(255, 255, 255, 0.85)" }}
           >
             {item.content}
           </Typography.Text>
@@ -74,22 +59,27 @@ export function CommunityNotices() {
       ))}
 
       {!!rules?.length && (
-        <Card size="small" title="Regras da comunidade">
-          <Flex vertical gap={12}>
+        <Card title={<SectionLabel>Regras da comunidade</SectionLabel>}>
+          <Flex vertical gap={18}>
             {rules.map((rule, index) => (
-              <Flex key={rule.id} gap={10}>
+              <Flex key={rule.id} gap={12}>
                 <Typography.Text
                   strong
                   className="display"
-                  style={{ width: 20, flexShrink: 0, color: colors.olive }}
+                  style={{
+                    width: 26,
+                    flexShrink: 0,
+                    fontSize: 18,
+                    color: colors.olive,
+                  }}
                 >
                   {String(index + 1).padStart(2, "0")}
                 </Typography.Text>
                 <Flex vertical>
-                  <Typography.Text strong style={{ fontSize: 14 }}>
+                  <Typography.Text strong style={{ fontSize: 16 }}>
                     {rule.title}
                   </Typography.Text>
-                  <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                  <Typography.Text type="secondary" style={{ fontSize: 14 }}>
                     {rule.content}
                   </Typography.Text>
                 </Flex>

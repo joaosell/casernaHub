@@ -1,5 +1,4 @@
-import { DislikeOutlined, LikeOutlined } from "@ant-design/icons";
-import { App, Button, Flex } from "antd";
+import { App, Button, Flex, Typography } from "antd";
 import { useState } from "react";
 import { errorMessage } from "../api/client";
 import type { VoteSummary, VoteType } from "../api/types";
@@ -51,28 +50,36 @@ export function VoteButtons({
         size="small"
         color={liked ? "primary" : "default"}
         variant={liked ? "solid" : "outlined"}
-        icon={<LikeOutlined />}
         disabled={pending}
-        title="Curtir"
         aria-pressed={liked}
-        aria-label={`Curtir (${summary.likes})`}
+        aria-label={`Dar FO+ (${summary.likes})`}
         onClick={() => void vote("like")}
       >
-        {summary.likes}
+        <FoLabel sign="+" /> {summary.likes}
       </Button>
       <Button
         size="small"
         color={disliked ? "danger" : "default"}
         variant={disliked ? "solid" : "outlined"}
-        icon={<DislikeOutlined />}
         disabled={pending}
-        title="Não curtir"
         aria-pressed={disliked}
-        aria-label={`Não curtir (${summary.dislikes})`}
+        aria-label={`Dar FO− (${summary.dislikes})`}
         onClick={() => void vote("dislike")}
       >
-        {summary.dislikes}
+        <FoLabel sign="−" /> {summary.dislikes}
       </Button>
     </Flex>
+  );
+}
+
+function FoLabel({ sign }: { sign: "+" | "−" }) {
+  return (
+    <Typography.Text
+      strong
+      className="display"
+      style={{ color: "inherit", letterSpacing: "0.04em" }}
+    >
+      FO{sign}
+    </Typography.Text>
   );
 }

@@ -1,15 +1,14 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Flex, Grid, Layout, Typography } from "antd";
 import { Link, Outlet, ScrollRestoration, useNavigate } from "react-router";
-import logo from "../assets/logo.png";
+import logoName from "../assets/logo-name.png";
 import { useAuth } from "../auth/auth-context";
 import { TopicComposerProvider } from "../composer/TopicComposerProvider";
 import { useTopicComposer } from "../composer/topic-composer-context";
 import { paths } from "../routes/paths";
-import { colors } from "../theme";
+import { camoBackground, camoDarkBackground, colors } from "../theme";
+import { HeaderSearch } from "./HeaderSearch";
 import { UserMenu } from "./UserMenu";
-
-const CONTENT_WIDTH = 1200;
 
 function HeaderActions() {
   const { user, isLoading } = useAuth();
@@ -57,42 +56,50 @@ export function AppLayout() {
 
 function AppShell() {
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout style={{ minHeight: "100vh", ...camoBackground }}>
       <ScrollRestoration />
       <Layout.Header
         style={{
           position: "sticky",
           top: 0,
           zIndex: 100,
-          borderBottom: `2px solid ${colors.oliveDark}`,
+          borderBottom: `3px solid ${colors.olive}`,
         }}
       >
-        <Flex
-          align="center"
-          justify="space-between"
-          gap="middle"
-          style={{ height: "100%", maxWidth: CONTENT_WIDTH, margin: "0 auto" }}
-        >
-          <Link
-            to={paths.home}
-            aria-label="CasernaHub - início"
-            style={{ display: "flex" }}
+        <Flex align="center" gap="middle" style={{ height: "100%" }}>
+          <Flex style={{ flex: "1 1 0" }}>
+            <Link
+              to={paths.home}
+              aria-label="CasernaHub - início"
+              style={{ display: "flex" }}
+            >
+              <img src={logoName} alt="CasernaHub" height={24} />
+            </Link>
+          </Flex>
+          <Flex vertical style={{ flex: "0 1 640px", minWidth: 0 }}>
+            <HeaderSearch />
+          </Flex>
+          <Flex
+            align="center"
+            justify="end"
+            gap="small"
+            style={{ flex: "1 1 0" }}
           >
-            <img src={logo} alt="CasernaHub" height={30} />
-          </Link>
-          <Flex align="center" gap="small">
             <HeaderActions />
           </Flex>
         </Flex>
       </Layout.Header>
 
-      <Layout.Content style={{ padding: "24px 16px 48px" }}>
-        <div style={{ maxWidth: CONTENT_WIDTH, margin: "0 auto" }}>
-          <Outlet />
-        </div>
+      <Layout.Content style={{ padding: "24px clamp(12px, 1.5vw, 24px) 48px" }}>
+        <Outlet />
       </Layout.Content>
 
-      <Layout.Footer>
+      <Layout.Footer
+        style={{
+          ...camoDarkBackground,
+          borderTop: `3px solid ${colors.khaki}`,
+        }}
+      >
         <Flex vertical align="center" gap={4}>
           <Flex align="center" gap="small">
             <img
@@ -118,7 +125,7 @@ function AppShell() {
           <Typography.Text
             style={{ color: "rgba(255, 255, 255, 0.72)", fontSize: 13 }}
           >
-            Fórum da comunidade cívico-militar · © 2026 · Feito por João Sell e
+            Fórum da comunidade cívico-militar · 2026 · Feito por João Sell e
             Pedro Paoli
           </Typography.Text>
         </Flex>
