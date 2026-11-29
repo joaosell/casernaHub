@@ -1,15 +1,16 @@
-import { App, Avatar, Button, Dropdown, theme } from "antd";
+import { DownOutlined, LogoutOutlined } from "@ant-design/icons";
+import { App, Button, Dropdown } from "antd";
 import { useNavigate } from "react-router";
 import type { AuthUser } from "../api/auth";
 import { errorMessage } from "../api/client";
 import { useAuth } from "../auth/auth-context";
+import { UserAvatar } from "../components/UserAvatar";
 import { paths } from "../routes/paths";
 
 export function UserMenu({ user }: { user: AuthUser }) {
   const { logout } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
-  const { token } = theme.useToken();
 
   async function handleLogout() {
     try {
@@ -28,7 +29,14 @@ export function UserMenu({ user }: { user: AuthUser }) {
           {
             type: "group",
             label: `@${user.username}`,
-            children: [{ key: "logout", label: "Sair" }],
+            children: [
+              {
+                key: "logout",
+                icon: <LogoutOutlined />,
+                label: "Sair",
+                danger: true,
+              },
+            ],
           },
         ],
         onClick: ({ key }) => {
@@ -40,18 +48,10 @@ export function UserMenu({ user }: { user: AuthUser }) {
       trigger={["click"]}
       placement="bottomRight"
     >
-      <Button ghost>
-        <Avatar
-          size={20}
-          style={{
-            fontSize: 12,
-            backgroundColor: token.colorBgLayout,
-            color: token.colorPrimary,
-          }}
-        >
-          {user.name.charAt(0).toUpperCase()}
-        </Avatar>
+      <Button type="text" style={{ paddingInline: 8 }}>
+        <UserAvatar name={user.name} size={26} />
         {user.name.split(" ")[0]}
+        <DownOutlined style={{ fontSize: 10 }} />
       </Button>
     </Dropdown>
   );

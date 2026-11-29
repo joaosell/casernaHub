@@ -1,5 +1,7 @@
-import { Card, Typography } from "antd";
+import { Card, Flex, Typography } from "antd";
 import type { ReactNode } from "react";
+import logo from "../assets/logo.png";
+import { colors } from "../theme";
 
 interface AuthCardProps {
   title: string;
@@ -10,18 +12,32 @@ interface AuthCardProps {
 
 export function AuthCard({ title, subtitle, footer, children }: AuthCardProps) {
   return (
-    <Card style={{ maxWidth: 440, margin: "24px auto" }}>
-      <Typography.Title level={3}>{title}</Typography.Title>
-      <Typography.Paragraph type="secondary">{subtitle}</Typography.Paragraph>
-
-      {children}
-
-      <Typography.Paragraph
-        type="secondary"
-        style={{ textAlign: "center", marginTop: 24, marginBottom: 0 }}
+    <Flex vertical align="center" style={{ paddingTop: 24 }}>
+      <img
+        src={logo}
+        alt="CasernaHub"
+        height={52}
+        style={{ marginBottom: 20 }}
+      />
+      <Card
+        style={{
+          width: "100%",
+          maxWidth: 460,
+          borderTop: `4px solid ${colors.olive}`,
+        }}
       >
+        <Typography.Title level={2} style={{ marginBottom: 4 }}>
+          {title}
+        </Typography.Title>
+        <Typography.Paragraph type="secondary" style={{ marginBottom: 20 }}>
+          {subtitle}
+        </Typography.Paragraph>
+
+        {children}
+      </Card>
+      <Typography.Paragraph type="secondary" style={{ marginTop: 16 }}>
         {footer}
       </Typography.Paragraph>
-    </Card>
+    </Flex>
   );
 }

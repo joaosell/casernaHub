@@ -1,7 +1,9 @@
 import { Button, Flex, Layout, Typography } from "antd";
-import { Outlet, useNavigate } from "react-router";
+import { Link, Outlet, ScrollRestoration, useNavigate } from "react-router";
+import logo from "../assets/logo.png";
 import { useAuth } from "../auth/auth-context";
 import { paths } from "../routes/paths";
+import { colors } from "../theme";
 import { UserMenu } from "./UserMenu";
 
 const CONTENT_WIDTH = 1200;
@@ -18,7 +20,7 @@ function HeaderActions() {
   }
   return (
     <>
-      <Button ghost onClick={() => navigate(paths.login)}>
+      <Button type="text" onClick={() => navigate(paths.login)}>
         Entrar
       </Button>
       <Button type="primary" onClick={() => navigate(paths.register)}>
@@ -31,27 +33,70 @@ function HeaderActions() {
 export function AppLayout() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Layout.Header>
+      <ScrollRestoration />
+      <Layout.Header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 100,
+          borderBottom: `2px solid ${colors.oliveDark}`,
+        }}
+      >
         <Flex
           align="center"
-          justify="flex-end"
-          gap="small"
+          justify="space-between"
+          gap="middle"
           style={{ height: "100%", maxWidth: CONTENT_WIDTH, margin: "0 auto" }}
         >
-          <HeaderActions />
+          <Link
+            to={paths.home}
+            aria-label="CasernaHub - início"
+            style={{ display: "flex" }}
+          >
+            <img src={logo} alt="CasernaHub" height={30} />
+          </Link>
+          <Flex align="center" gap="small">
+            <HeaderActions />
+          </Flex>
         </Flex>
       </Layout.Header>
 
-      <Layout.Content style={{ padding: 24 }}>
+      <Layout.Content style={{ padding: "24px 16px 48px" }}>
         <div style={{ maxWidth: CONTENT_WIDTH, margin: "0 auto" }}>
           <Outlet />
         </div>
       </Layout.Content>
 
-      <Layout.Footer style={{ textAlign: "center" }}>
-        <Typography.Text type="secondary">
-          CasernaHub © 2026 · Feito por João Sell e Pedro Paoli
-        </Typography.Text>
+      <Layout.Footer>
+        <Flex vertical align="center" gap={4}>
+          <Flex align="center" gap="small">
+            <img
+              src="/favicon.png"
+              alt=""
+              width={18}
+              height={18}
+              style={{ filter: "brightness(0) invert(1)" }}
+            />
+            <Typography.Text
+              strong
+              className="display"
+              style={{
+                color: "#fff",
+                fontSize: 15,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+              }}
+            >
+              CasernaHub
+            </Typography.Text>
+          </Flex>
+          <Typography.Text
+            style={{ color: "rgba(255, 255, 255, 0.72)", fontSize: 13 }}
+          >
+            Fórum da comunidade cívico-militar · © 2026 · Feito por João Sell e
+            Pedro Paoli
+          </Typography.Text>
+        </Flex>
       </Layout.Footer>
     </Layout>
   );

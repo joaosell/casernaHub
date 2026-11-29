@@ -1,4 +1,5 @@
 import "antd/dist/reset.css";
+import "./styles.css";
 import { App, ConfigProvider } from "antd";
 import ptBR from "antd/locale/pt_BR";
 import { StrictMode } from "react";
