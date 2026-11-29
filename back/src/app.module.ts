@@ -8,6 +8,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { EnvironmentVariables, validateEnv } from './config/env.validation';
 import { buildDataSourceOptions } from './database/typeorm.config';
 import { HealthController } from './health/health.controller';
+import { TopicsModule } from './topics/topics.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -32,6 +33,7 @@ import { UsersModule } from './users/users.module';
     AdminModule,
     CategoriesModule,
     AnnouncementsModule,
+    TopicsModule,
   ],
   controllers: [HealthController],
 })
