@@ -13,12 +13,14 @@ import {
   type TableProps,
 } from "antd";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { adminApi, type AdminUser } from "../../api/admin";
 import type { UserType } from "../../api/auth";
 import { errorMessage } from "../../api/client";
 import type { Page } from "../../api/types";
 import { useAuth } from "../../auth/auth-context";
 import { UserAvatar } from "../../components/UserAvatar";
+import { paths } from "../../routes/paths";
 import { ROLE_LABELS } from "../../utils/roles";
 
 export function UsersTab() {
@@ -86,7 +88,9 @@ export function UsersTab() {
         <Flex align="center" gap="small">
           <UserAvatar name={item.name} size={32} />
           <Flex vertical style={{ minWidth: 0 }}>
-            <Typography.Text strong>{item.name}</Typography.Text>
+            <Link to={paths.profile(item.username)} style={{ fontWeight: 600 }}>
+              {item.name}
+            </Link>
             <Typography.Text type="secondary" style={{ fontSize: 13 }}>
               @{item.username} · {item.email}
             </Typography.Text>

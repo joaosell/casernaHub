@@ -7,6 +7,7 @@ import { ErrorPage } from "../pages/ErrorPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { ProfilePage } from "../pages/ProfilePage";
 import { RegisterPage } from "../pages/RegisterPage";
 import { paths } from "./paths";
 
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           { path: paths.home, element: <HomePage /> },
+          { path: paths.profilePattern, element: <ProfilePage /> },
           {
             element: <GuestRoute />,
             children: [

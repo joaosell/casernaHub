@@ -2,6 +2,7 @@ import {
   DownOutlined,
   LogoutOutlined,
   SafetyCertificateOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { App, Button, Dropdown } from "antd";
 import { useNavigate } from "react-router";
@@ -35,6 +36,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
             type: "group",
             label: `@${user.username}`,
             children: [
+              { key: "profile", icon: <UserOutlined />, label: "Meu perfil" },
               ...(isStaff(user)
                 ? [
                     {
@@ -54,6 +56,9 @@ export function UserMenu({ user }: { user: AuthUser }) {
           },
         ],
         onClick: ({ key }) => {
+          if (key === "profile") {
+            navigate(paths.profile(user.username));
+          }
           if (key === "admin") {
             navigate(paths.admin);
           }
