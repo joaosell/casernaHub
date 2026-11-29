@@ -10,6 +10,9 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { StaffOnly } from '../auth/decorators/staff-only.decorator';
+import { CommentsService } from '../comments/comments.service';
+import { CommentWithTopicDto } from '../comments/dto/comment.dto';
+import { PageQueryDto } from '../common/dto/page-query.dto';
 import { toPage, type Page } from '../common/dto/page.dto';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { User } from '../users/entities/user.entity';
@@ -24,7 +27,10 @@ import {
 @StaffOnly()
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly commentsService: CommentsService,
+  ) {}
 
   @Get('users')
   async users(@Query() query: ListUsersQueryDto): Promise<Page<AdminUserDto>> {
@@ -58,5 +64,13 @@ export class AdminController {
       }),
     });
     return AdminUserDto.fromEntity(updated);
+  }
+
+  @Get('comments')
+  comments(
+    @Query() pageQuery: PageQueryDto,
+    @CurrentUser() viewer: User,
+  ): Promise<Page<CommentWithTopicDto>> {
+    return this.commentsService.listRecent(pageQuery, viewer);
   }
 }

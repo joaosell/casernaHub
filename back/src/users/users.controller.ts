@@ -3,6 +3,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { AuthUserDto } from '../auth/dto/auth-user.dto';
+import { CommentsService } from '../comments/comments.service';
+import { CommentWithTopicDto } from '../comments/dto/comment.dto';
 import { PageQueryDto } from '../common/dto/page-query.dto';
 import type { Page } from '../common/dto/page.dto';
 import { TopicSummaryDto } from '../topics/dto/topic.dto';
@@ -18,6 +20,7 @@ export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private readonly topicsService: TopicsService,
+    private readonly commentsService: CommentsService,
   ) {}
 
   @Patch('me')
@@ -52,5 +55,16 @@ export class UsersController {
   ): Promise<Page<TopicSummaryDto>> {
     const user = await this.usersService.findByUsernameOrFail(username);
     return this.topicsService.listByAuthor(user.id, pageQuery, viewer);
+  }
+
+  @Public()
+  @Get(':username/comments')
+  async findUserComments(
+    @Param('username') username: string,
+    @Query() pageQuery: PageQueryDto,
+    @CurrentUser() viewer?: User,
+  ): Promise<Page<CommentWithTopicDto>> {
+    const user = await this.usersService.findByUsernameOrFail(username);
+    return this.commentsService.listByAuthor(user.id, pageQuery, viewer);
   }
 }

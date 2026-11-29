@@ -5,6 +5,7 @@ import { AdminModule } from './admin/admin.module';
 import { AnnouncementsModule } from './announcements/announcements.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
+import { CommentsModule } from './comments/comments.module';
 import { EnvironmentVariables, validateEnv } from './config/env.validation';
 import { buildDataSourceOptions } from './database/typeorm.config';
 import { HealthController } from './health/health.controller';
@@ -34,6 +35,7 @@ import { UsersModule } from './users/users.module';
     CategoriesModule,
     AnnouncementsModule,
     TopicsModule,
+    CommentsModule,
   ],
   controllers: [HealthController],
 })
