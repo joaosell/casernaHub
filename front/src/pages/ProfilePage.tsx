@@ -126,7 +126,7 @@ export function ProfilePage() {
         <Card style={{ borderTop: `4px solid ${colors.olive}` }}>
           {profile ? (
             <Flex gap={24} wrap>
-              <UserAvatar name={profile.name} size={88} />
+              <UserAvatar name={profile.name} src={profile.avatarUrl} size={88} />
               <Flex
                 vertical
                 gap={16}

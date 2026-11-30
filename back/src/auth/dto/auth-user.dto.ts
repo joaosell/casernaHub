@@ -19,6 +19,8 @@ export class AuthUserDto {
 
   bio: string | null;
 
+  avatarUrl: string | null;
+
   createdAt: Date;
 
   static fromEntity(user: User): AuthUserDto {
@@ -29,6 +31,7 @@ export class AuthUserDto {
       email: user.email,
       type: user.type,
       bio: user.bio,
+      avatarUrl: user.avatarUrl,
       createdAt: user.createdAt,
     };
   }

@@ -6,6 +6,7 @@ import { Favorite } from '../favorites/entities/favorite.entity';
 import { TopicCategory } from '../topics/entities/topic-category.entity';
 import { TopicVote } from '../topics/entities/topic-vote.entity';
 import { Topic } from '../topics/entities/topic.entity';
+import { Upload } from '../uploads/entities/upload.entity';
 import { User } from '../users/entities/user.entity';
 
 export const entities = [
@@ -18,4 +19,5 @@ export const entities = [
   CommentVote,
   Favorite,
   Announcement,
+  Upload,
 ];

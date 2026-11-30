@@ -10,6 +10,7 @@ import {
   IsString,
   Length,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { AuthorDto } from '../../common/dto/author.dto';
@@ -23,8 +24,8 @@ export class CreateTopicDto {
   @Transform(collapseSpaces)
   title: string;
 
-  @Length(10, 20000, {
-    message: 'O conteúdo deve ter entre 10 e 20000 caracteres',
+  @MaxLength(20000, {
+    message: 'O conteúdo deve ter no máximo 20000 caracteres',
   })
   @IsNotEmpty({ message: 'Escreva o conteúdo do tópico' })
   @IsString({ message: 'Escreva o conteúdo do tópico' })
@@ -55,6 +56,8 @@ export class TopicSummaryDto {
   id: number;
   title: string;
   excerpt: string;
+  /** URLs das imagens do conteúdo, para prévia no feed. */
+  images: string[];
   author: AuthorDto;
   categories: TopicCategoryDto[];
   likes: number;

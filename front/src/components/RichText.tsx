@@ -63,11 +63,16 @@ function renderBold(text: string, keyPrefix: string): ReactNode[] {
 
 function renderLine(line: string, keyPrefix: string): ReactNode[] {
   return line
-    .split(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g)
+    .split(
+      /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|\/api\/uploads\/\d+\.(?:jpe?g|png|webp|gif))/g,
+    )
     .flatMap((part, index) => {
       const key = `${keyPrefix}-${index}`;
       if (index % 2 === 0) return renderBold(part, key);
-      if (/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(part)) {
+      if (
+        part.startsWith("/api/uploads/") ||
+        /\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(part)
+      ) {
         return (
           <a key={key} href={part} target="_blank" rel="noopener noreferrer">
             <img src={part} alt="Imagem anexada" loading="lazy" />

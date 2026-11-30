@@ -9,6 +9,7 @@ export interface AuthUser {
   email: string;
   type: UserType;
   bio: string | null;
+  avatarUrl: string | null;
   createdAt: string;
 }
 

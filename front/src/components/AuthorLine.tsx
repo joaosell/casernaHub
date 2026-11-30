@@ -11,17 +11,28 @@ export function AuthorLine({
   author,
   createdAt,
   updatedAt,
+  size = "default",
 }: {
   author: Author;
   createdAt: string;
   updatedAt?: string;
+  size?: "default" | "large";
 }) {
+  const large = size === "large";
   return (
-    <Flex align="center" wrap gap="4px 8px" style={{ fontSize: 13 }}>
-      <UserAvatar name={author.name} size={24} />
+    <Flex align="center" wrap gap="4px 8px" style={{ fontSize: large ? 14 : 13 }}>
+      <UserAvatar
+        name={author.name}
+        src={author.avatarUrl}
+        size={large ? 38 : 24}
+      />
       <Link
         to={paths.profile(author.username)}
-        style={{ color: colors.text, fontWeight: 600 }}
+        style={{
+          color: colors.text,
+          fontWeight: 600,
+          fontSize: large ? 16 : undefined,
+        }}
       >
         @{author.username}
       </Link>

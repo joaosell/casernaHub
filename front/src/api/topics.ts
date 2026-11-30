@@ -7,6 +7,7 @@ export interface TopicSummary extends VoteSummary {
   id: number;
   title: string;
   excerpt: string;
+  images: string[];
   author: Author;
   categories: { id: number; name: string }[];
   commentsCount: number;

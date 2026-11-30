@@ -71,7 +71,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
       placement="bottomRight"
     >
       <Button type="text" style={{ paddingInline: 8 }}>
-        <UserAvatar name={user.name} size={26} />
+        <UserAvatar name={user.name} src={user.avatarUrl} size={26} />
         {user.name.split(" ")[0]}
         <DownOutlined style={{ fontSize: 10 }} />
       </Button>

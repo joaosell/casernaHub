@@ -27,4 +27,11 @@ export class UpdateProfileDto {
   @IsOptional()
   @Transform(trimOrNull)
   bio?: string | null;
+
+  @Matches(/^\/api\/uploads\/\d+\.(?:jpg|jpeg|png|webp|gif)$/, {
+    message: 'Imagem de perfil inválida',
+  })
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsOptional()
+  avatarUrl?: string | null;
 }

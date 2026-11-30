@@ -10,6 +10,7 @@ export interface Profile {
   username: string;
   type: UserType;
   bio: string | null;
+  avatarUrl: string | null;
   suspended: boolean;
   createdAt: string;
   topicsCount: number;
@@ -19,6 +20,7 @@ export interface Profile {
 export interface ProfileInput {
   name: string;
   bio: string | null;
+  avatarUrl?: string | null;
 }
 
 export const usersApi = {

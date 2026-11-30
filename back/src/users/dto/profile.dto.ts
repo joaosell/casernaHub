@@ -7,6 +7,7 @@ export class ProfileDto {
   username: string;
   type: UserType;
   bio: string | null;
+  avatarUrl: string | null;
   suspended: boolean;
   createdAt: Date;
   topicsCount: number;
@@ -22,6 +23,7 @@ export class ProfileDto {
       username: user.username,
       type: user.type,
       bio: user.bio,
+      avatarUrl: user.avatarUrl,
       suspended: !!user.suspendedAt,
       createdAt: user.createdAt,
       ...counts,

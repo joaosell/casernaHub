@@ -6,6 +6,7 @@ export class AuthorDto {
   name: string;
   username: string;
   type: UserType;
+  avatarUrl: string | null;
 
   static fromEntity(user: User): AuthorDto {
     return {
@@ -13,6 +14,7 @@ export class AuthorDto {
       name: user.name,
       username: user.username,
       type: user.type,
+      avatarUrl: user.avatarUrl,
     };
   }
 }

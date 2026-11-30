@@ -87,7 +87,7 @@ export function UsersTab() {
       key: "user",
       render: (_, item) => (
         <Flex align="center" gap="small">
-          <UserAvatar name={item.name} size={32} />
+          <UserAvatar name={item.name} src={item.avatarUrl} size={32} />
           <Flex vertical style={{ minWidth: 0 }}>
             <Link to={paths.profile(item.username)} style={{ fontWeight: 600 }}>
               {item.name}

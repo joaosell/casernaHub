@@ -89,7 +89,9 @@ export class UsersService {
 
   async updateUser(
     user: User,
-    changes: Partial<Pick<User, 'name' | 'bio' | 'type' | 'suspendedAt'>>,
+    changes: Partial<
+      Pick<User, 'name' | 'bio' | 'avatarUrl' | 'type' | 'suspendedAt'>
+    >,
   ): Promise<User> {
     const defined = Object.fromEntries(
       Object.entries(changes).filter(([, value]) => value !== undefined),

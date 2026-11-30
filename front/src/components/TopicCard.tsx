@@ -1,5 +1,5 @@
 import { MessageOutlined } from "@ant-design/icons";
-import { Card, Flex, Typography } from "antd";
+import { Card, Flex, Image, Typography } from "antd";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { topicsApi, type TopicSummary } from "../api/topics";
@@ -55,6 +55,26 @@ export function TopicCard({
           >
             {topic.excerpt}
           </Typography.Paragraph>
+        )}
+        {topic.images.length > 0 && (
+          <Image.PreviewGroup>
+            <Flex gap={8} wrap>
+              {topic.images.map((src) => (
+                <Image
+                  key={src}
+                  src={src}
+                  alt="Imagem do tópico"
+                  height={180}
+                  style={{
+                    maxWidth: "100%",
+                    objectFit: "cover",
+                    borderRadius: 8,
+                    border: `1px solid ${colors.border}`,
+                  }}
+                />
+              ))}
+            </Flex>
+          </Image.PreviewGroup>
         )}
         <Flex
           align="center"

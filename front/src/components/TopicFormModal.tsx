@@ -1,8 +1,11 @@
 import { Alert, Form, Input, Modal, Skeleton, Tag, Typography } from "antd";
+import { useState } from "react";
 import { topicsApi, type TopicDetail, type TopicInput } from "../api/topics";
 import { useCategories } from "../hooks/useCategories";
 import { useFormSubmit } from "../hooks/useFormSubmit";
 import { colors } from "../theme";
+import { combineContent, splitContent } from "../utils/contentImages";
+import { ImageTextField } from "./ImageTextField";
 
 interface TopicFormModalProps {
   open: boolean;
@@ -19,14 +22,25 @@ export function TopicFormModal({
 }: TopicFormModalProps) {
   const [form] = Form.useForm<TopicInput>();
   const categories = useCategories();
+  const initial = splitContent(topic?.content ?? "");
+  const [attachments, setAttachments] = useState<string[]>(initial.images);
+
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setAttachments(splitContent(topic?.content ?? "").images);
+    }
+  }
 
   const { onFinish, submitting, formError, clearFormError } = useFormSubmit(
     form,
     async (values) => {
+      const content = combineContent(values.content ?? "", attachments);
       onSaved(
         topic
-          ? await topicsApi.update(topic.id, values)
-          : await topicsApi.create(values),
+          ? await topicsApi.update(topic.id, { ...values, content })
+          : await topicsApi.create({ ...values, content }),
       );
     },
   );
@@ -55,7 +69,7 @@ export function TopicFormModal({
           preserve={false}
           initialValues={{
             title: topic?.title,
-            content: topic?.content,
+            content: initial.prose,
             categoryIds: topic?.categories.map((category) => category.id) ?? [],
           }}
           onFinish={onFinish}
@@ -133,21 +147,33 @@ export function TopicFormModal({
         validateFirst
         rules={[
           {
-            required: true,
-            whitespace: true,
-            message: "Escreva o conteúdo do tópico",
+            max: 20000,
+            message: "O conteúdo deve ter no máximo 20000 caracteres",
           },
           {
-            min: 10,
-            max: 20000,
-            message: "O conteúdo deve ter entre 10 e 20000 caracteres",
+            validator: (_, value: string) =>
+              (value && value.trim()) || attachments.length > 0
+                ? Promise.resolve()
+                : Promise.reject(
+                    new Error("Escreva algo ou anexe uma imagem"),
+                  ),
           },
         ]}
       >
-        <Input.TextArea
+        <ImageTextField
           placeholder="Conte sua história ou abra a discussão..."
-          autoSize={{ minRows: 6, maxRows: 16 }}
+          minRows={6}
+          maxRows={16}
           maxLength={20000}
+          attachments={attachments}
+          onAttach={(url) => {
+            setAttachments((list) => [...list, url]);
+            form.setFields([{ name: "content", errors: [] }]);
+            clearFormError();
+          }}
+          onRemove={(index) =>
+            setAttachments((list) => list.filter((_, i) => i !== index))
+          }
         />
       </Form.Item>
 

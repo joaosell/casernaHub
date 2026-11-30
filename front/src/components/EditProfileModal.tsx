@@ -1,8 +1,10 @@
 import { Alert, App, Form, Input, Modal } from "antd";
+import { useState } from "react";
 import type { AuthUser } from "../api/auth";
 import { usersApi, type ProfileInput } from "../api/users";
 import { useAuth } from "../auth/auth-context";
 import { useFormSubmit } from "../hooks/useFormSubmit";
+import { AvatarUpload } from "./AvatarUpload";
 
 interface EditProfileModalProps {
   open: boolean;
@@ -18,6 +20,17 @@ export function EditProfileModal({
   const [form] = Form.useForm<ProfileInput>();
   const { user, setUser } = useAuth();
   const { message } = App.useApp();
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    user?.avatarUrl ?? null,
+  );
+
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setAvatarUrl(user?.avatarUrl ?? null);
+    }
+  }
 
   const { onFinish, submitting, formError, clearFormError } = useFormSubmit(
     form,
@@ -25,6 +38,7 @@ export function EditProfileModal({
       const updated = await usersApi.updateMe({
         name: values.name,
         bio: values.bio ?? null,
+        avatarUrl,
       });
       setUser(updated);
       onSaved(updated);
@@ -60,6 +74,17 @@ export function EditProfileModal({
         </Form>
       )}
     >
+      <Form.Item
+        label="Foto de perfil"
+        extra="Clique na foto para alterar. PNG, JPG, WEBP ou GIF, até 5 MB."
+      >
+        <AvatarUpload
+          name={user?.name ?? "?"}
+          value={avatarUrl}
+          onChange={setAvatarUrl}
+        />
+      </Form.Item>
+
       <Form.Item
         label="Nome completo"
         name="name"

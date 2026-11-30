@@ -18,6 +18,7 @@ export interface Author {
   name: string;
   username: string;
   type: UserType;
+  avatarUrl: string | null;
 }
 
 export type VoteType = "like" | "dislike";

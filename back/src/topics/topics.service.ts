@@ -40,6 +40,11 @@ type TopicStats = Pick<
   'likes' | 'dislikes' | 'commentsCount' | 'myVote' | 'favorited'
 >;
 
+const IMAGE_IN_CONTENT =
+  /(?:https?:\/\/[^\s<]+?\.(?:png|jpe?g|gif|webp|avif)(?:\?\S*)?|\/api\/uploads\/\d+\.(?:png|jpe?g|gif|webp))/gi;
+
+const MAX_PREVIEW_IMAGES = 4;
+
 @Injectable()
 export class TopicsService {
   constructor(
@@ -326,11 +331,17 @@ export class TopicsService {
   }
 
   private toSummary(topic: Topic, stats: TopicStats): TopicSummaryDto {
-    const text = topic.content.replace(/\s+/g, ' ').trim();
+    const images = topic.content.match(IMAGE_IN_CONTENT) ?? [];
+    let plain = topic.content;
+    for (const url of images) {
+      plain = plain.replace(url, ' ');
+    }
+    const text = plain.replace(/\s+/g, ' ').trim();
     return {
       id: topic.id,
       title: topic.title,
       excerpt: text.length > 280 ? `${text.slice(0, 280).trimEnd()}…` : text,
+      images: images.slice(0, MAX_PREVIEW_IMAGES),
       author: AuthorDto.fromEntity(topic.author),
       categories: topic.topicCategories
         .map(({ category }) => ({ id: category.id, name: category.name }))

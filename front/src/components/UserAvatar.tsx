@@ -10,14 +10,17 @@ function initials(name: string): string {
 
 export function UserAvatar({
   name,
+  src,
   size = 28,
 }: {
   name: string;
+  src?: string | null;
   size?: number;
 }) {
   return (
     <Avatar
       size={size}
+      src={src ?? undefined}
       style={{
         flexShrink: 0,
         backgroundColor: colors.olive,
