@@ -1,6 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import type { User } from '../users/entities/user.entity';
 import {
   AnnouncementDto,
@@ -20,11 +24,11 @@ export class AnnouncementsService {
     const [announcements, rules] = await Promise.all([
       this.announcementsRepository.find({
         where: { type: AnnouncementType.ANNOUNCEMENT },
-        order: { id: 'DESC' },
+        order: { position: 'ASC', id: 'ASC' },
       }),
       this.announcementsRepository.find({
         where: { type: AnnouncementType.RULE },
-        order: { id: 'ASC' },
+        order: { position: 'ASC', id: 'ASC' },
       }),
     ]);
     return [...announcements, ...rules].map((announcement) =>
@@ -36,10 +40,42 @@ export class AnnouncementsService {
     dto: CreateAnnouncementDto,
     author: User,
   ): Promise<AnnouncementDto> {
+    const last = await this.announcementsRepository.findOne({
+      where: { type: dto.type },
+      order: { position: 'DESC' },
+    });
     const announcement = await this.announcementsRepository.save(
-      this.announcementsRepository.create({ ...dto, userId: author.id }),
+      this.announcementsRepository.create({
+        ...dto,
+        userId: author.id,
+        position: last ? last.position + 1 : 0,
+      }),
     );
     return AnnouncementDto.fromEntity(announcement);
+  }
+
+  async reorderAnnouncements(ids: number[]): Promise<AnnouncementDto[]> {
+    const unique = new Set(ids);
+    if (unique.size !== ids.length) {
+      throw new BadRequestException('A nova ordem tem IDs repetidos');
+    }
+    const found = await this.announcementsRepository.findBy({ id: In(ids) });
+    if (found.length !== ids.length) {
+      throw new NotFoundException('Algum aviso da lista não existe mais');
+    }
+    if (new Set(found.map((item) => item.type)).size > 1) {
+      throw new BadRequestException(
+        'Só é possível reordenar itens do mesmo tipo',
+      );
+    }
+    await this.announcementsRepository.manager.transaction(async (manager) => {
+      await Promise.all(
+        ids.map((id, index) =>
+          manager.update(Announcement, { id }, { position: index }),
+        ),
+      );
+    });
+    return this.findAllAnnouncements();
   }
 
   async removeAnnouncement(id: number): Promise<void> {

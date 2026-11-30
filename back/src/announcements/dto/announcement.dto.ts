@@ -1,6 +1,9 @@
 import { Transform } from 'class-transformer';
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsString,
   Length,
@@ -25,6 +28,13 @@ export class CreateAnnouncementDto {
   @IsString({ message: 'Informe o texto' })
   @Transform(trim)
   content: string;
+}
+
+export class ReorderAnnouncementsDto {
+  @IsInt({ each: true, message: 'IDs inválidos' })
+  @ArrayNotEmpty({ message: 'Informe a nova ordem' })
+  @IsArray({ message: 'Informe a nova ordem' })
+  ids: number[];
 }
 
 export class AnnouncementDto {

@@ -30,6 +30,9 @@ export class Announcement {
   @Column({ type: 'text' })
   content: string;
 
+  @Column({ type: 'integer', default: 0 })
+  position: number;
+
   @Column({ name: 'user_id', type: 'integer', nullable: true })
   userId: number | null;
 

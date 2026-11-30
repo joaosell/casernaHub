@@ -24,4 +24,10 @@ export const announcementsApi = {
 
   remove: (id: number) =>
     request<void>(`/announcements/${id}`, { method: "DELETE" }),
+
+  reorder: (ids: number[]) =>
+    request<Announcement[]>("/announcements/reorder", {
+      method: "PATCH",
+      body: { ids },
+    }),
 };

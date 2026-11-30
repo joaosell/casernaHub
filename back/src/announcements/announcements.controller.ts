@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -15,7 +16,11 @@ import { StaffOnly } from '../auth/decorators/staff-only.decorator';
 import { ParseIdPipe } from '../common/pipes/parse-id.pipe';
 import { User } from '../users/entities/user.entity';
 import { AnnouncementsService } from './announcements.service';
-import { AnnouncementDto, CreateAnnouncementDto } from './dto/announcement.dto';
+import {
+  AnnouncementDto,
+  CreateAnnouncementDto,
+  ReorderAnnouncementsDto,
+} from './dto/announcement.dto';
 
 @ApiTags('announcements')
 @Controller('announcements')
@@ -35,6 +40,14 @@ export class AnnouncementsController {
     @CurrentUser() author: User,
   ): Promise<AnnouncementDto> {
     return this.announcementsService.createAnnouncement(dto, author);
+  }
+
+  @StaffOnly()
+  @Patch('reorder')
+  reorderAnnouncements(
+    @Body() dto: ReorderAnnouncementsDto,
+  ): Promise<AnnouncementDto[]> {
+    return this.announcementsService.reorderAnnouncements(dto.ids);
   }
 
   @StaffOnly()

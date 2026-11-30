@@ -138,7 +138,7 @@ export function HomePage() {
         />
       )}
 
-      <Flex vertical gap={12}>
+      <Flex vertical gap={16}>
         {feed.items.map((topic) => (
           <TopicCard key={topic.id} topic={topic} />
         ))}

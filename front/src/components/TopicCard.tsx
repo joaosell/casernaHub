@@ -26,19 +26,33 @@ export function TopicCard({
   return (
     <Card
       hoverable
-      style={{ borderLeft: `3px solid ${colors.olive}`, cursor: "default" }}
-      styles={{ body: { padding: "16px 20px 12px" } }}
+      style={{ borderLeft: `4px solid ${colors.olive}`, cursor: "default" }}
+      styles={{ body: { padding: "28px 32px 20px" } }}
     >
-      <Flex vertical gap={8}>
-        <AuthorLine author={topic.author} createdAt={topic.createdAt} />
+      <Flex vertical gap={14}>
+        <AuthorLine
+          author={topic.author}
+          createdAt={topic.createdAt}
+          size="large"
+        />
         <Link to={link}>
-          <Typography.Title level={4} style={{ margin: 0 }}>
+          <Typography.Title
+            level={3}
+            style={{ margin: 0, fontSize: 26, lineHeight: 1.25 }}
+          >
             {topic.title}
           </Typography.Title>
         </Link>
         <CategoryTags categories={topic.categories} />
         {topic.excerpt && (
-          <Typography.Paragraph style={{ margin: 0, overflowWrap: "anywhere" }}>
+          <Typography.Paragraph
+            style={{
+              margin: 0,
+              fontSize: 16,
+              lineHeight: 1.65,
+              overflowWrap: "anywhere",
+            }}
+          >
             {topic.excerpt}
           </Typography.Paragraph>
         )}
@@ -48,7 +62,7 @@ export function TopicCard({
           gap="4px 12px"
           style={{
             marginTop: 4,
-            paddingTop: 10,
+            paddingTop: 12,
             borderTop: `1px solid ${colors.border}`,
           }}
         >

@@ -1,4 +1,9 @@
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 import {
   Alert,
   App,
@@ -65,6 +70,29 @@ export function AnnouncementsTab() {
     },
   );
 
+  async function move(index: number, direction: -1 | 1) {
+    if (!items) return;
+    const current = items[index];
+    const neighbor = items[index + direction];
+    if (!neighbor || neighbor.type !== current.type) return;
+
+    const next = [...items];
+    next[index] = neighbor;
+    next[index + direction] = current;
+    const previous = items;
+    setItems(next);
+
+    try {
+      const ids = next
+        .filter((item) => item.type === current.type)
+        .map((item) => item.id);
+      await announcementsApi.reorder(ids);
+    } catch (error) {
+      setItems(previous);
+      message.error(errorMessage(error));
+    }
+  }
+
   async function remove(item: Announcement) {
     try {
       await announcementsApi.remove(item.id);
@@ -108,6 +136,37 @@ export function AnnouncementsTab() {
         new Date(value).toLocaleDateString("pt-BR", { dateStyle: "medium" }),
     },
     {
+      title: "Ordem",
+      key: "order",
+      width: 96,
+      render: (_, item, index) => {
+        const list = items ?? [];
+        const canUp = index > 0 && list[index - 1]?.type === item.type;
+        const canDown =
+          index < list.length - 1 && list[index + 1]?.type === item.type;
+        return (
+          <Flex gap={2}>
+            <Button
+              type="text"
+              size="small"
+              icon={<ArrowUpOutlined />}
+              disabled={!canUp}
+              onClick={() => move(index, -1)}
+              aria-label={`Subir ${item.title}`}
+            />
+            <Button
+              type="text"
+              size="small"
+              icon={<ArrowDownOutlined />}
+              disabled={!canDown}
+              onClick={() => move(index, 1)}
+              aria-label={`Descer ${item.title}`}
+            />
+          </Flex>
+        );
+      },
+    },
+    {
       key: "actions",
       width: 60,
       align: "right",
@@ -141,7 +200,8 @@ export function AnnouncementsTab() {
         style={{ marginBottom: 16 }}
       >
         <Typography.Text type="secondary">
-          Avisos e regras aparecem no painel lateral do fórum.
+          Avisos e regras aparecem no painel lateral do fórum. Use as setas para
+          mudar a ordem.
         </Typography.Text>
         <Button
           type="primary"
